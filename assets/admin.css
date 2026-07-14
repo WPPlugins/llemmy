@@ -15,6 +15,17 @@
 	--llemmy-info: #2271b1;
 	--llemmy-error: #b32d2e;
 	--llemmy-neutral: #8c8f94;
+
+	/* Chart palette (Phase 1 rich dashboard). Fills/marks ONLY — never text
+	   on a light surface (chart-1 is the brand yellow; see the site-wide "no
+	   yellow text on light bg" rule). Distinct enough at a glance, muted
+	   enough to sit inside wp-admin's light chrome. */
+	--llemmy-chart-1: #f2c63b;
+	--llemmy-chart-2: #2e9db0;
+	--llemmy-chart-3: #7a5cd0;
+	--llemmy-chart-4: #2e9e6b;
+	--llemmy-chart-5: #7a7e8c;
+	--llemmy-track-bg: #f0f0f1;
 }
 
 .llemmy-wrap {
@@ -922,7 +933,10 @@
 }
 
 .llemmy-ring-fill {
-	stroke: var(--llemmy-yellow);
+	/* Matches the Band A hero gauges: chart-1 is the same brand yellow as
+	   --llemmy-yellow, kept as one token so the readiness ring and the hero
+	   gauges read as the same chart system. */
+	stroke: var(--llemmy-chart-1);
 	transition: stroke-dasharray 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1189,4 +1203,329 @@
 	font-size: 13px;
 	border-top: 1px dashed var(--llemmy-border);
 	padding-top: 10px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Phase 1 rich dashboard: chart lib chrome + animation keyframes.    */
+/*  Every animation here is gated under prefers-reduced-motion at the  */
+/*  bottom of this section.                                            */
+/* ------------------------------------------------------------------ */
+
+@keyframes llemmy-draw {
+	from { stroke-dashoffset: var(--llemmy-path-len, 1000); }
+	to { stroke-dashoffset: 0; }
+}
+
+@keyframes llemmy-sweep {
+	from { stroke-dasharray: 0 var(--llemmy-arc-total, 1000); }
+	to { stroke-dasharray: var(--llemmy-arc-val, 0) var(--llemmy-arc-total, 1000); }
+}
+
+@keyframes llemmy-fade-up {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.llemmy-draw-in {
+	animation: llemmy-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.llemmy-sweep-in {
+	animation: llemmy-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.llemmy-chart {
+	position: relative;
+}
+
+/* Hero KPI strip (Band A). */
+.llemmy-hero-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: 14px;
+}
+
+.llemmy-kpi {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	background: var(--llemmy-bg);
+	border: 1px solid var(--llemmy-border);
+	border-radius: 10px;
+	padding: 14px 16px;
+}
+
+.llemmy-kpi-main {
+	min-width: 0;
+}
+
+.llemmy-kpi-label {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--llemmy-muted);
+	margin-bottom: 6px;
+}
+
+.llemmy-kpi-value {
+	font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.75rem);
+	font-weight: 600;
+	line-height: 1.05;
+	color: var(--llemmy-ink);
+	font-variant-numeric: tabular-nums;
+}
+
+.llemmy-kpi-value.is-empty {
+	font-size: 14px;
+	font-weight: 400;
+	font-style: italic;
+	color: var(--llemmy-muted);
+}
+
+.llemmy-kpi-meta {
+	font-size: 12px;
+	color: var(--llemmy-muted);
+	margin-top: 4px;
+	min-height: 1em;
+}
+
+.llemmy-kpi-chart {
+	flex: none;
+}
+
+.llemmy-kpi-chart:empty {
+	display: none;
+}
+
+/* Gauge (270deg arc, rotated so the gap sits at the bottom). */
+.llemmy-gauge-ring {
+	position: relative;
+}
+
+.llemmy-gauge-svg {
+	display: block;
+	transform: rotate(135deg);
+}
+
+.llemmy-gauge-center {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	line-height: 1.1;
+}
+
+.llemmy-gauge-num {
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: var(--llemmy-ink);
+	font-variant-numeric: tabular-nums;
+}
+
+.llemmy-gauge-num.is-empty {
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--llemmy-muted);
+}
+
+.llemmy-gauge-unit {
+	font-size: 0.65rem;
+	color: var(--llemmy-muted);
+}
+
+/* Donut (rotated -90deg so segments start at 12 o'clock, legend beside). */
+.llemmy-donut-row {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.llemmy-donut-svg {
+	display: block;
+	flex: none;
+	transform: rotate(-90deg);
+}
+
+.llemmy-donut-legend {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 1;
+	min-width: 140px;
+}
+
+.llemmy-donut-legend-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+}
+
+.llemmy-donut-chip {
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+	flex: none;
+}
+
+.llemmy-donut-legend-label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--llemmy-ink);
+}
+
+.llemmy-donut-legend-val {
+	color: var(--llemmy-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Area chart (flagship AI-sessions trend). */
+.llemmy-area-svg {
+	display: block;
+	width: 100%;
+	height: 160px;
+}
+
+.llemmy-chart-baseline {
+	stroke: var(--llemmy-border);
+	stroke-width: 1;
+}
+
+.llemmy-area-fill {
+	animation: llemmy-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Sparkline (compact trend inside a KPI tile). */
+.llemmy-spark-svg {
+	display: block;
+	width: 90px;
+	height: 32px;
+}
+
+/* Bar rows (top pages / domains / bots / paths): pure HTML/CSS, no SVG. */
+.llemmy-bar-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.llemmy-bar-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.llemmy-bar-row-label {
+	flex: 0 0 34%;
+	max-width: 34%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 13px;
+	color: var(--llemmy-ink);
+	text-decoration: none;
+}
+
+a.llemmy-bar-row-label:hover {
+	text-decoration: underline;
+}
+
+.llemmy-bar-row-track {
+	flex: 1;
+	display: block;
+	height: 8px;
+	border-radius: 999px;
+	background: var(--llemmy-track-bg);
+	overflow: hidden;
+}
+
+.llemmy-bar-row-fill {
+	display: block;
+	height: 100%;
+	width: 0;
+	border-radius: 999px;
+	transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.llemmy-bar-row-val {
+	flex: none;
+	min-width: 64px;
+	text-align: right;
+	font-size: 12px;
+	color: var(--llemmy-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Band B: AI traffic (area chart + engine donut + confirmed/suspected/other). */
+.llemmy-traffic-grid {
+	display: grid;
+	grid-template-columns: 1.6fr 1fr;
+	gap: 22px;
+	align-items: start;
+}
+
+@media (max-width: 900px) {
+	.llemmy-traffic-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.llemmy-traffic-side {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* Band C: AI crawlers (local data, own grid). */
+.llemmy-crawlers-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 20px;
+}
+
+@media (max-width: 782px) {
+	.llemmy-crawlers-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.llemmy-crawlers-headline {
+	display: flex;
+	align-items: center;
+}
+
+.llemmy-kpi-inline {
+	border: none;
+	padding: 0;
+	background: transparent;
+	display: block;
+	width: 100%;
+}
+
+.llemmy-see-all {
+	font-size: 13px;
+	font-weight: 400;
+	text-decoration: none;
+}
+
+/* Motion: every animation above degrades to its resting (fully drawn /
+   fully swept / fully faded-in) state instead of being skipped mid-way. */
+@media (prefers-reduced-motion: reduce) {
+	.llemmy-draw-in,
+	.llemmy-sweep-in,
+	.llemmy-area-fill {
+		animation: none;
+	}
+
+	.llemmy-bar-row-fill {
+		transition: none;
+	}
 }

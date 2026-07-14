@@ -212,6 +212,575 @@
 	}
 
 	/* ------------------------------------------------------------------ */
+	/*  Chart lib (Phase 1: rich wp-admin dashboard bands)                 */
+	/*                                                                      */
+	/*  Zero-build, hand-built inline SVG + CSS keyframes: no Chart.js/D3, */
+	/*  no CDN, no external requests (WordPress.org Plugin Check hard-fails */
+	/*  on any of those). Every renderer takes a "mount" DOM node as its    */
+	/*  first argument (named `mount`/`container`, NEVER `el`, so it never  */
+	/*  shadows the `el()` HTML-element helper above that these renderers   */
+	/*  call internally). All dynamic label text goes through `el()`/       */
+	/*  `textContent` or `setTextContent()` below — never innerHTML — since */
+	/*  engine/bot/URL strings here are API- or DB-sourced.                 */
+	/* ------------------------------------------------------------------ */
+
+	var chartIdSeq = 0;
+
+	// Unique id for a per-instance <linearGradient>, so two charts of the
+	// same type on one page never collide on gradient ids.
+	function nextChartId( prefix ) {
+		chartIdSeq++;
+		return prefix + '-' + chartIdSeq;
+	}
+
+	function prefersReducedMotion() {
+		return !! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
+	}
+
+	// SVG elements need the SVG namespace; document.createElement() (the el()
+	// helper above) silently produces a non-rendering element for these.
+	function svgEl( tag, attrs ) {
+		var node = document.createElementNS( 'http://www.w3.org/2000/svg', tag );
+		if ( attrs ) {
+			Object.keys( attrs ).forEach( function ( k ) {
+				node.setAttribute( k, attrs[ k ] );
+			} );
+		}
+		return node;
+	}
+
+	// Set an SVG <text> (or any node's) text safely — textContent only, so an
+	// API-sourced label can never be interpreted as markup.
+	function setTextContent( node, text ) {
+		node.textContent = ( text === null || text === undefined ) ? '' : String( text );
+		return node;
+	}
+
+	function emptyLine( text ) {
+		return el( 'p', { 'class': 'llemmy-empty-line' }, text );
+	}
+
+	// Build an SVG path "d" string from a series of values, lifting the pen
+	// (starting a new subpath) across null/NaN entries instead of drawing a
+	// line through them — a gap in the data must render as a gap, never a
+	// false "dropped to zero" line.
+	function buildPath( points, xFn, yFn ) {
+		var d = '';
+		var pen = false;
+		( points || [] ).forEach( function ( v, i ) {
+			var x = xFn( i, points.length );
+			var value = ( v && typeof v === 'object' ) ? v.value : v;
+			if ( value === null || value === undefined || ! isFinite( value ) ) {
+				pen = false;
+				return;
+			}
+			var y = yFn( value );
+			d += ( pen ? 'L' : 'M' ) + x.toFixed( 1 ) + ' ' + y.toFixed( 1 ) + ' ';
+			pen = true;
+		} );
+		return d.trim();
+	}
+
+	// Close a line path down to a baseline to form a filled area, honoring the
+	// same gap-on-null rule (only spans from the first to the last finite
+	// point; an all-null series yields no area at all).
+	function areaPathFromLine( points, xFn, yFn, baselineY ) {
+		var firstIdx = -1, lastIdx = -1;
+		( points || [] ).forEach( function ( v, i ) {
+			var value = ( v && typeof v === 'object' ) ? v.value : v;
+			if ( value !== null && value !== undefined && isFinite( value ) ) {
+				if ( firstIdx < 0 ) {
+					firstIdx = i;
+				}
+				lastIdx = i;
+			}
+		} );
+		if ( firstIdx < 0 ) {
+			return '';
+		}
+		var d = buildPath( points, xFn, yFn );
+		d += ' L' + xFn( lastIdx, points.length ).toFixed( 1 ) + ' ' + baselineY.toFixed( 1 );
+		d += ' L' + xFn( firstIdx, points.length ).toFixed( 1 ) + ' ' + baselineY.toFixed( 1 ) + ' Z';
+		return d;
+	}
+
+	// rAF-driven number count-up with tabular-nums-friendly formatting.
+	// opts: { ms, suffix, decimals }. decimals>0 uses the 1-decimal pct()
+	// trim used elsewhere for proportions; decimals=0 (default) uses num().
+	function countUp( node, to, opts ) {
+		if ( ! node ) {
+			return;
+		}
+		opts = opts || {};
+		var ms = ( opts.ms === undefined ) ? 900 : opts.ms;
+		var suffix = opts.suffix || '';
+		var decimals = opts.decimals || 0;
+		var toNum = Number( to );
+
+		function fmt( v ) {
+			return ( decimals > 0 ) ? pct( v ) : num( Math.round( v ) );
+		}
+
+		if ( ! isFinite( toNum ) ) {
+			node.textContent = '0' + suffix;
+			return;
+		}
+		if ( prefersReducedMotion() || ms <= 0 ) {
+			node.textContent = fmt( toNum ) + suffix;
+			return;
+		}
+		var start = null;
+		function step( ts ) {
+			if ( null === start ) {
+				start = ts;
+			}
+			var p = Math.min( 1, ( ts - start ) / ms );
+			var eased = 1 - Math.pow( 1 - p, 3 );
+			node.textContent = fmt( toNum * eased ) + suffix;
+			if ( p < 1 ) {
+				window.requestAnimationFrame( step );
+			} else {
+				node.textContent = fmt( toNum ) + suffix;
+			}
+		}
+		window.requestAnimationFrame( step );
+	}
+
+	// Animate a stroked <path> drawing itself in, via the CSS `llemmy-draw`
+	// keyframe (dashoffset -> 0). Uses the path's own measured length so it
+	// works for any path shape, and degrades to a plain fully-drawn path
+	// under prefers-reduced-motion (the CSS rule turns the animation off; we
+	// still need the resting dasharray/offset to be the "drawn" state).
+	function drawInPath( pathEl ) {
+		if ( ! pathEl ) {
+			return;
+		}
+		var len = 0;
+		try {
+			len = pathEl.getTotalLength();
+		} catch ( e ) {
+			return;
+		}
+		pathEl.style.setProperty( '--llemmy-path-len', String( len ) );
+		pathEl.setAttribute( 'stroke-dasharray', String( len ) );
+		pathEl.setAttribute( 'stroke-dashoffset', '0' );
+		pathEl.classList.add( 'llemmy-draw-in' );
+	}
+
+	// Animate a stroked <circle> arc sweeping in from 0, via the CSS
+	// `llemmy-sweep` keyframe (dasharray 0 -> val). `total` is the full
+	// circumference (or track length); `toDash` is the resting dash length.
+	// The final stroke-dasharray attribute is always set directly too, so the
+	// resting (post-animation, or reduced-motion) state is correct either way.
+	function sweepArc( circleEl, toDash, total ) {
+		if ( ! circleEl ) {
+			return;
+		}
+		circleEl.style.setProperty( '--llemmy-arc-total', total.toFixed( 2 ) );
+		circleEl.style.setProperty( '--llemmy-arc-val', toDash.toFixed( 2 ) );
+		circleEl.setAttribute( 'stroke-dasharray', toDash.toFixed( 2 ) + ' ' + total.toFixed( 2 ) );
+		circleEl.classList.add( 'llemmy-sweep-in' );
+	}
+
+	/**
+	 * Area chart (flagship trend: AI-sessions by day). Matches the app's
+	 * AreaChart.tsx look: viewBox 0 0 600 160, vertical gradient fade,
+	 * baseline, 2px rounded line, filled last-point dot.
+	 *
+	 * @param {Element} mount  Container to render into (cleared first).
+	 * @param {Array}   values Array of numbers, or null/undefined for gaps.
+	 * @param {Object}  opts   { color, height, emptyText }.
+	 */
+	function areaChart( mount, values, opts ) {
+		if ( ! mount ) {
+			return;
+		}
+		opts = opts || {};
+		clear( mount );
+		mount.classList.add( 'llemmy-chart', 'llemmy-area-chart' );
+
+		var finite = ( values || [] ).filter( function ( v ) { return v !== null && v !== undefined && isFinite( v ); } );
+		if ( ! finite.length ) {
+			mount.appendChild( emptyLine( opts.emptyText || t( 'noData' ) ) );
+			return;
+		}
+
+		var color = opts.color || 'var(--llemmy-chart-1)';
+		var width = 600;
+		var height = opts.height || 160;
+		var padX = 8, padY = 12;
+		var innerW = width - ( padX * 2 );
+		var innerH = height - ( padY * 2 );
+		var max = Math.max.apply( null, finite.concat( [ 1 ] ) );
+		var n = values.length;
+
+		function xFn( i ) {
+			return padX + ( 1 === n ? innerW / 2 : ( i / ( n - 1 ) ) * innerW );
+		}
+		function yFn( v ) {
+			return padY + innerH - ( Math.max( 0, v ) / max ) * innerH;
+		}
+
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'none', 'class': 'llemmy-area-svg', 'aria-hidden': 'true' } );
+
+		var gradId = nextChartId( 'llemmy-grad' );
+		var defs = svgEl( 'defs' );
+		var grad = svgEl( 'linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' } );
+		grad.appendChild( svgEl( 'stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.35' } ) );
+		grad.appendChild( svgEl( 'stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.02' } ) );
+		defs.appendChild( grad );
+		svg.appendChild( defs );
+
+		svg.appendChild( svgEl( 'line', { x1: padX, x2: width - padX, y1: padY + innerH, y2: padY + innerH, 'class': 'llemmy-chart-baseline' } ) );
+
+		var areaD = areaPathFromLine( values, xFn, yFn, padY + innerH );
+		if ( areaD ) {
+			svg.appendChild( svgEl( 'path', { d: areaD, fill: 'url(#' + gradId + ')', stroke: 'none', 'class': 'llemmy-area-fill' } ) );
+		}
+
+		var lineD = buildPath( values, xFn, yFn );
+		var linePath = svgEl( 'path', {
+			d: lineD, fill: 'none', stroke: color, 'stroke-width': '2',
+			'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+			'vector-effect': 'non-scaling-stroke', 'class': 'llemmy-area-line'
+		} );
+		svg.appendChild( linePath );
+
+		var lastIdx = -1;
+		for ( var i = values.length - 1; i >= 0; i-- ) {
+			if ( values[ i ] !== null && values[ i ] !== undefined && isFinite( values[ i ] ) ) {
+				lastIdx = i;
+				break;
+			}
+		}
+		if ( lastIdx >= 0 ) {
+			svg.appendChild( svgEl( 'circle', {
+				cx: xFn( lastIdx ).toFixed( 1 ), cy: yFn( values[ lastIdx ] ).toFixed( 1 ), r: '3.5',
+				fill: color, stroke: 'var(--llemmy-bg)', 'stroke-width': '2',
+				'vector-effect': 'non-scaling-stroke', 'class': 'llemmy-area-dot'
+			} ) );
+		}
+
+		mount.appendChild( svg );
+		drawInPath( linePath );
+	}
+
+	/**
+	 * Donut chart (e.g. AI sessions by engine, crawler hits by kind). Matches
+	 * the app's DonutChart.tsx: rotated -90deg, stroke-dashoffset segments,
+	 * butt caps, legend beside with chip + label + right-aligned %.
+	 *
+	 * @param {Element} mount    Container to render into.
+	 * @param {Array}   segments [{ label, value, color }].
+	 * @param {Object}  opts     { size, thickness, legend, emptyText }.
+	 */
+	function donutChart( mount, segments, opts ) {
+		if ( ! mount ) {
+			return;
+		}
+		opts = opts || {};
+		clear( mount );
+		mount.classList.add( 'llemmy-chart', 'llemmy-donut-chart' );
+
+		var size = opts.size || 132;
+		var thickness = opts.thickness || 16;
+		var rows = ( segments || [] ).map( function ( s, idx ) {
+			return {
+				label: s.label || '',
+				value: Math.max( 0, Number( s.value ) || 0 ),
+				color: s.color || ( 'var(--llemmy-chart-' + ( ( idx % 5 ) + 1 ) + ')' )
+			};
+		} );
+		var total = rows.reduce( function ( sum, r ) { return sum + r.value; }, 0 );
+
+		var row = el( 'div', { 'class': 'llemmy-donut-row' } );
+
+		var r = ( size - thickness ) / 2;
+		var c = 2 * Math.PI * r;
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + size + ' ' + size, width: size, height: size, 'class': 'llemmy-donut-svg', 'aria-hidden': 'true' } );
+		svg.appendChild( svgEl( 'circle', { cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: 'var(--llemmy-border)', 'stroke-width': thickness } ) );
+
+		if ( total > 0 ) {
+			var offset = 0;
+			rows.forEach( function ( s ) {
+				if ( s.value <= 0 ) {
+					return;
+				}
+				var dash = ( s.value / total ) * c;
+				var circle = svgEl( 'circle', {
+					cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: s.color,
+					'stroke-width': thickness, 'stroke-linecap': 'butt',
+					'stroke-dashoffset': ( -offset ).toFixed( 2 ), 'class': 'llemmy-donut-seg'
+				} );
+				svg.appendChild( circle );
+				sweepArc( circle, dash, c );
+				offset += dash;
+			} );
+		}
+		row.appendChild( svg );
+
+		if ( false !== opts.legend ) {
+			var legend = el( 'div', { 'class': 'llemmy-donut-legend' } );
+			if ( total <= 0 ) {
+				legend.appendChild( emptyLine( opts.emptyText || t( 'notEnoughData' ) ) );
+			} else {
+				rows.forEach( function ( s ) {
+					if ( s.value <= 0 ) {
+						return;
+					}
+					var item = el( 'div', { 'class': 'llemmy-donut-legend-item' } );
+					var chip = el( 'span', { 'class': 'llemmy-donut-chip' } );
+					chip.style.background = s.color;
+					item.appendChild( chip );
+					item.appendChild( el( 'span', { 'class': 'llemmy-donut-legend-label' }, s.label ) );
+					item.appendChild( el( 'span', { 'class': 'llemmy-donut-legend-val' }, Math.round( ( s.value / total ) * 100 ) + '%' ) );
+					legend.appendChild( item );
+				} );
+			}
+			row.appendChild( legend );
+		}
+
+		mount.appendChild( row );
+	}
+
+	/**
+	 * 270-degree gauge (score / proportion tiles). Matches the app's
+	 * Gauge.tsx: track + value arc, both round-capped, rotated 135deg so the
+	 * gap sits at the bottom. `value` in the null/undefined/NaN "not enough
+	 * data" case renders the track only (no fake zero sweep) — the caller is
+	 * responsible for also showing the honest text metric (value/n/CI).
+	 *
+	 * @param {Element} mount Container to render into.
+	 * @param {?number} value Current value on the opts.min..opts.max scale.
+	 * @param {Object}  opts  { size, thickness, color, max, min, hideValue, unit, decimals }.
+	 */
+	function gauge( mount, value, opts ) {
+		if ( ! mount ) {
+			return;
+		}
+		opts = opts || {};
+		clear( mount );
+		mount.classList.add( 'llemmy-chart', 'llemmy-gauge' );
+
+		var size = opts.size || 132;
+		var thickness = opts.thickness || 12;
+		var max = ( opts.max === undefined ) ? 100 : opts.max;
+		var min = opts.min || 0;
+		var color = opts.color || 'var(--llemmy-chart-1)';
+
+		var ring = el( 'div', { 'class': 'llemmy-gauge-ring' } );
+		ring.style.width = size + 'px';
+		ring.style.height = size + 'px';
+
+		var r = ( size - thickness ) / 2;
+		var c = 2 * Math.PI * r;
+		var arc = 0.75; // 270 degrees of the full circle.
+		var track = arc * c;
+
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + size + ' ' + size, width: size, height: size, 'class': 'llemmy-gauge-svg', 'aria-hidden': 'true' } );
+		svg.appendChild( svgEl( 'circle', {
+			cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: 'var(--llemmy-border)',
+			'stroke-width': thickness, 'stroke-linecap': 'round',
+			'stroke-dasharray': track.toFixed( 2 ) + ' ' + c.toFixed( 2 )
+		} ) );
+
+		var hasValue = ( value !== null && value !== undefined && isFinite( value ) );
+		if ( hasValue ) {
+			var frac = Math.max( 0, Math.min( 1, ( value - min ) / ( max - min ) ) );
+			var val = frac * track;
+			var valueCircle = svgEl( 'circle', {
+				cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: color,
+				'stroke-width': thickness, 'stroke-linecap': 'round', 'class': 'llemmy-gauge-value'
+			} );
+			svg.appendChild( valueCircle );
+			sweepArc( valueCircle, val, c );
+		}
+		ring.appendChild( svg );
+
+		if ( ! opts.hideValue ) {
+			var center = el( 'div', { 'class': 'llemmy-gauge-center' } );
+			if ( hasValue ) {
+				var numEl = el( 'span', { 'class': 'llemmy-gauge-num' } );
+				center.appendChild( numEl );
+				countUp( numEl, value, { decimals: opts.decimals || 0 } );
+				if ( opts.unit ) {
+					center.appendChild( el( 'span', { 'class': 'llemmy-gauge-unit' }, opts.unit ) );
+				}
+			} else {
+				center.appendChild( el( 'span', { 'class': 'llemmy-gauge-num is-empty' }, '—' ) );
+			}
+			ring.appendChild( center );
+		}
+
+		mount.appendChild( ring );
+	}
+
+	/**
+	 * Sparkline (compact trend, e.g. AI sessions inside a KPI tile). Matches
+	 * the app's SparkLine.tsx: viewBox 0 0 100 32, gradient area + thin line,
+	 * end dot.
+	 *
+	 * @param {Element} mount  Container to render into.
+	 * @param {Array}   values Array of numbers, or null/undefined for gaps.
+	 * @param {Object}  opts   { color, height, fill, showDot }.
+	 */
+	function sparkline( mount, values, opts ) {
+		if ( ! mount ) {
+			return;
+		}
+		opts = opts || {};
+		clear( mount );
+		mount.classList.add( 'llemmy-chart', 'llemmy-sparkline' );
+
+		var vals = ( values || [] ).map( function ( v ) {
+			return ( v === null || v === undefined || ! isFinite( v ) ) ? null : Number( v );
+		} );
+		var finite = vals.filter( function ( v ) { return null !== v; } );
+		if ( finite.length < 2 ) {
+			return; // Not enough points for a meaningful trend line; leave the mount empty.
+		}
+
+		var color = opts.color || 'var(--llemmy-chart-1)';
+		var width = 100;
+		var height = opts.height || 32;
+		var padY = 3;
+		var peak = Math.max( 1, opts.max || Math.max.apply( null, finite ) );
+		var n = vals.length;
+
+		function xFn( i ) {
+			return ( 1 === n ) ? width / 2 : ( i / ( n - 1 ) ) * width;
+		}
+		function yFn( v ) {
+			return padY + ( height - ( 2 * padY ) ) - ( Math.max( 0, v ) / peak ) * ( height - ( 2 * padY ) );
+		}
+
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'none', 'class': 'llemmy-spark-svg', 'aria-hidden': 'true' } );
+
+		if ( false !== opts.fill ) {
+			var gradId = nextChartId( 'llemmy-spark-grad' );
+			var defs = svgEl( 'defs' );
+			var grad = svgEl( 'linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' } );
+			grad.appendChild( svgEl( 'stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.28' } ) );
+			grad.appendChild( svgEl( 'stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0' } ) );
+			defs.appendChild( grad );
+			svg.appendChild( defs );
+			var areaD = areaPathFromLine( vals, xFn, yFn, height );
+			if ( areaD ) {
+				svg.appendChild( svgEl( 'path', { d: areaD, fill: 'url(#' + gradId + ')', stroke: 'none' } ) );
+			}
+		}
+
+		var linePath = svgEl( 'path', {
+			d: buildPath( vals, xFn, yFn ), fill: 'none', stroke: color, 'stroke-width': '1.5',
+			'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke'
+		} );
+		svg.appendChild( linePath );
+
+		if ( false !== opts.showDot ) {
+			var lastIdx = -1;
+			for ( var i = vals.length - 1; i >= 0; i-- ) {
+				if ( null !== vals[ i ] ) {
+					lastIdx = i;
+					break;
+				}
+			}
+			if ( lastIdx >= 0 ) {
+				svg.appendChild( svgEl( 'circle', {
+					cx: xFn( lastIdx ).toFixed( 1 ), cy: yFn( vals[ lastIdx ] ).toFixed( 1 ), r: '2',
+					fill: color, stroke: 'var(--llemmy-bg)', 'stroke-width': '1.5', 'vector-effect': 'non-scaling-stroke'
+				} ) );
+			}
+		}
+
+		mount.appendChild( svg );
+		drawInPath( linePath );
+	}
+
+	/**
+	 * Horizontal bar rows (top pages/domains/bots/paths). Pure HTML/CSS, no
+	 * SVG: label (truncated) | track (fill animates width) | value.
+	 *
+	 * @param {Element} mount Container to render into.
+	 * @param {Array}   rows  [{ label, value, color, href }].
+	 * @param {Object}  opts  { peak, format, emptyText }.
+	 */
+	function barRows( mount, rows, opts ) {
+		if ( ! mount ) {
+			return;
+		}
+		opts = opts || {};
+		clear( mount );
+		mount.classList.add( 'llemmy-chart', 'llemmy-bar-rows' );
+
+		rows = rows || [];
+		if ( ! rows.length ) {
+			mount.appendChild( emptyLine( opts.emptyText || t( 'notEnoughData' ) ) );
+			return;
+		}
+
+		var peak = Math.max( 1, opts.peak || Math.max.apply( null, rows.map( function ( r ) { return Number( r.value ) || 0; } ) ) );
+		var fills = [];
+
+		rows.forEach( function ( r, idx ) {
+			var row = el( 'div', { 'class': 'llemmy-bar-row' } );
+			var color = r.color || ( 'var(--llemmy-chart-' + ( ( idx % 5 ) + 1 ) + ')' );
+
+			var label;
+			var href = r.href || '';
+			if ( href && /^https?:\/\//i.test( href ) ) {
+				label = el( 'a', { 'class': 'llemmy-bar-row-label', href: href, target: '_blank', rel: 'noopener nofollow' }, r.label || '' );
+			} else {
+				label = el( 'span', { 'class': 'llemmy-bar-row-label' }, r.label || '' );
+			}
+			row.appendChild( label );
+
+			var track = el( 'span', { 'class': 'llemmy-bar-row-track' } );
+			var fill = el( 'span', { 'class': 'llemmy-bar-row-fill' } );
+			fill.style.background = color;
+			fill.style.width = '0%';
+			track.appendChild( fill );
+			row.appendChild( track );
+
+			var value = Number( r.value ) || 0;
+			row.appendChild( el( 'span', { 'class': 'llemmy-bar-row-val' }, opts.format ? opts.format( value ) : num( value ) ) );
+
+			mount.appendChild( row );
+			fills.push( { fill: fill, width: Math.max( 0, Math.min( 100, ( value / peak ) * 100 ) ) } );
+		} );
+
+		// Animate widths on the next frame so the CSS `width` transition fires
+		// (setting the final width in the same tick as insertion would not).
+		window.requestAnimationFrame( function () {
+			window.requestAnimationFrame( function () {
+				fills.forEach( function ( f ) { f.fill.style.width = f.width + '%'; } );
+			} );
+		} );
+	}
+
+	/**
+	 * KPI tile chrome (Band A hero tiles): label, hero number, meta line,
+	 * optional inline gauge/sparkline mount. Returns the pieces so callers
+	 * can fill them in per-metric (value formatting differs: score, percent,
+	 * count, "not enough data").
+	 *
+	 * @param {string} label Tile label.
+	 * @return {Object} { card, valueEl, metaEl, chartMount }.
+	 */
+	function kpiTile( label ) {
+		var card = el( 'div', { 'class': 'llemmy-kpi' } );
+		var main = el( 'div', { 'class': 'llemmy-kpi-main' } );
+		main.appendChild( el( 'div', { 'class': 'llemmy-kpi-label' }, label ) );
+		var valueEl = el( 'div', { 'class': 'llemmy-kpi-value' } );
+		main.appendChild( valueEl );
+		var metaEl = el( 'div', { 'class': 'llemmy-kpi-meta' } );
+		main.appendChild( metaEl );
+		card.appendChild( main );
+		var chartMount = el( 'div', { 'class': 'llemmy-kpi-chart' } );
+		card.appendChild( chartMount );
+		return { card: card, valueEl: valueEl, metaEl: metaEl, chartMount: chartMount };
+	}
+
+	/* ------------------------------------------------------------------ */
 	/*  Settings / connect flow                                            */
 	/* ------------------------------------------------------------------ */
 
@@ -497,33 +1066,46 @@
 			return;
 		}
 
-		var totals = el( 'div', { 'class': 'llemmy-metrics' } );
-		totals.appendChild( scoreNode( t( 'aiSessions' ), ( s.ai_sessions === undefined ? null : s.ai_sessions ) ) );
-		totals.appendChild( scoreNode( t( 'otherSessions' ), ( s.other_sessions === undefined ? null : s.other_sessions ) ) );
-		node.appendChild( totals );
+		var grid = el( 'div', { 'class': 'llemmy-traffic-grid' } );
 
-		var engines = ( s.by_engine || [] );
-		if ( engines.length ) {
-			node.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'byEngine' ) ) );
-			var table = el( 'table', { 'class': 'llemmy-table widefat striped' } );
-			var thead = el( 'thead' );
-			var htr = el( 'tr' );
-			htr.appendChild( el( 'th', null, 'Engine' ) );
-			htr.appendChild( el( 'th', null, t( 'sessions' ) ) );
-			htr.appendChild( el( 'th', null, t( 'events' ) ) );
-			thead.appendChild( htr );
-			table.appendChild( thead );
-			var tbody = el( 'tbody' );
-			engines.forEach( function ( row ) {
-				var tr = el( 'tr' );
-				tr.appendChild( el( 'td', null, row.engine || '' ) );
-				tr.appendChild( el( 'td', null, num( row.sessions ) ) );
-				tr.appendChild( el( 'td', null, num( row.events ) ) );
-				tbody.appendChild( tr );
-			} );
-			table.appendChild( tbody );
-			node.appendChild( table );
-		}
+		// Flagship trend: AI sessions by day, from the (new) by_day series.
+		var trendCol = el( 'div', { 'class': 'llemmy-traffic-trend' } );
+		trendCol.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'aiSessionsTrend', 'AI sessions trend' ) ) );
+		var areaMount = el( 'div', { 'class': 'llemmy-area-mount' } );
+		trendCol.appendChild( areaMount );
+		grid.appendChild( trendCol );
+
+		var byDay = s.by_day || [];
+		areaChart( areaMount, byDay.map( function ( d ) { return d.ai_sessions; } ), { color: 'var(--llemmy-chart-1)', emptyText: t( 'noData' ) } );
+
+		var sideCol = el( 'div', { 'class': 'llemmy-traffic-side' } );
+
+		var engineWrap = el( 'div', { 'class': 'llemmy-traffic-engines' } );
+		engineWrap.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'byEngine' ) ) );
+		var donutMount = el( 'div', { 'class': 'llemmy-donut-mount' } );
+		engineWrap.appendChild( donutMount );
+		sideCol.appendChild( engineWrap );
+
+		donutChart( donutMount, ( s.by_engine || [] ).map( function ( row ) {
+			return { label: row.engine || '', value: row.sessions || 0 };
+		} ), { size: 118, thickness: 14, emptyText: t( 'noData' ) } );
+
+		var breakdownWrap = el( 'div', { 'class': 'llemmy-traffic-breakdown' } );
+		breakdownWrap.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'trafficBreakdown', 'Confirmed vs suspected vs other' ) ) );
+		var barsMount = el( 'div', { 'class': 'llemmy-bars-mount' } );
+		breakdownWrap.appendChild( barsMount );
+		sideCol.appendChild( breakdownWrap );
+
+		barRows( barsMount, [
+			{ label: t( 'confirmedAi', 'Confirmed AI' ), value: s.ai_sessions || 0, color: 'var(--llemmy-chart-1)' },
+			{ label: t( 'suspectedAi', 'Suspected AI' ), value: s.suspected_ai_sessions || 0, color: 'var(--llemmy-chart-3)' },
+			{ label: t( 'otherSessions' ), value: s.other_sessions || 0, color: 'var(--llemmy-chart-5)' }
+		], { emptyText: t( 'noData' ) } );
+
+		grid.appendChild( sideCol );
+		node.appendChild( grid );
+
+		node.appendChild( el( 'p', { 'class': 'description' }, t( 'trafficEstimatedNote', 'AI sessions are estimated from the on-site llemmy tag over the selected window.' ) ) );
 	}
 
 	function renderCitations( data ) {
@@ -543,43 +1125,181 @@
 		var sources = c.citationSources || [];
 		var ownDomain = c.ownDomain || '';
 
+		var citationFormat = function ( v ) { return num( v ) + ' ' + t( 'citations' ); };
+
 		// YOUR pages winning AI citations (own domain only) — the headline.
 		node.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'yourCitedPages' ) ) );
+		var pagesMount = el( 'div', { 'class': 'llemmy-bars-mount' } );
+		node.appendChild( pagesMount );
 		if ( yourPages.length ) {
-			var pul = el( 'ul', { 'class': 'llemmy-list' } );
-			yourPages.forEach( function ( row ) {
-				var li = el( 'li' );
+			barRows( pagesMount, yourPages.map( function ( row ) {
 				var url = String( row.url || '' );
-				var a = el( 'a', { 'class': 'llemmy-list-key' }, url );
-				if ( /^https?:\/\//i.test( url ) ) {
-					a.setAttribute( 'href', url );
-					a.setAttribute( 'target', '_blank' );
-					a.setAttribute( 'rel', 'noopener nofollow' );
-				}
-				li.appendChild( a );
-				li.appendChild( el( 'span', { 'class': 'llemmy-list-val' }, num( row.citations ) + ' ' + t( 'citations' ) ) );
-				pul.appendChild( li );
-			} );
-			node.appendChild( pul );
+				return { label: url, value: row.citations || 0, color: 'var(--llemmy-chart-1)', href: url };
+			} ), { format: citationFormat } );
 		} else {
-			node.appendChild( el( 'p', { 'class': 'llemmy-empty-line' }, ownDomain ? t( 'noOwnPagesCited' ) : t( 'setDomainForPages' ) ) );
+			pagesMount.appendChild( el( 'p', { 'class': 'llemmy-empty-line' }, ownDomain ? t( 'noOwnPagesCited' ) : t( 'setDomainForPages' ) ) );
 		}
 
 		// Where AI sources its answers (all domains, incl. competitors) — clearly labelled as context.
 		if ( sources.length ) {
 			node.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'citationSources' ) ) );
-			var dul = el( 'ul', { 'class': 'llemmy-list' } );
-			sources.forEach( function ( row ) {
-				var li = el( 'li' );
-				var key = el( 'span', { 'class': 'llemmy-list-key' }, row.domain || '' );
-				if ( row.isOwn ) {
-					key.appendChild( el( 'span', { 'class': 'llemmy-pill' }, t( 'youLabel' ) ) );
-				}
-				li.appendChild( key );
-				li.appendChild( el( 'span', { 'class': 'llemmy-list-val' }, num( row.citations ) + ' ' + t( 'citations' ) ) );
-				dul.appendChild( li );
-			} );
-			node.appendChild( dul );
+			var sourcesMount = el( 'div', { 'class': 'llemmy-bars-mount' } );
+			node.appendChild( sourcesMount );
+			barRows( sourcesMount, sources.map( function ( row, idx ) {
+				var label = ( row.domain || '' ) + ( row.isOwn ? ' (' + t( 'youLabel' ) + ')' : '' );
+				return {
+					label: label,
+					value: row.citations || 0,
+					color: row.isOwn ? 'var(--llemmy-chart-1)' : ( 'var(--llemmy-chart-' + ( ( idx % 4 ) + 2 ) + ')' )
+				};
+			} ), { format: citationFormat } );
+		}
+	}
+
+	// Fill a hero KPI tile's value/meta/gauge for a proportion metric
+	// (value/n/ciLow/ciHigh, 0..100). Reuses the same "n=0/null -> not enough
+	// data yet" integrity rule as proportionNode; the gauge itself never
+	// draws a value arc for an empty metric.
+	function renderProportionKpi( kpi, metric, color ) {
+		if ( ! metric || metric.value === null || metric.value === undefined || 0 === metric.n ) {
+			kpi.valueEl.classList.add( 'is-empty' );
+			kpi.valueEl.textContent = t( 'notEnoughData' );
+			gauge( kpi.chartMount, null, { size: 88, thickness: 9, hideValue: true, color: color } );
+			return;
+		}
+		countUp( kpi.valueEl, metric.value, { suffix: '%', decimals: 1 } );
+		var parts = [ 'n=' + num( metric.n ) ];
+		if ( metric.ciLow !== null && metric.ciLow !== undefined && metric.ciHigh !== null && metric.ciHigh !== undefined ) {
+			parts.push( t( 'ciLabel' ) + ' ' + pct( metric.ciLow ) + '-' + pct( metric.ciHigh ) + '%' );
+		}
+		kpi.metaEl.textContent = '(' + parts.join( ', ' ) + ')';
+		gauge( kpi.chartMount, metric.value, { size: 88, thickness: 9, hideValue: true, color: color } );
+	}
+
+	// Band A: the hero KPI strip. AI readiness is local (always available,
+	// read from a data attribute PHP already computed); the other five come
+	// from the ajax payload and follow the same integrity rules as the rest
+	// of the dashboard (proportions carry n + CI, sentiment carries n with no
+	// CI, scores carry neither).
+	function renderHero( data ) {
+		var node = $( '#llemmy-hero' );
+		if ( ! node ) {
+			return;
+		}
+		clear( node );
+		var grid = el( 'div', { 'class': 'llemmy-hero-grid' } );
+		node.appendChild( grid );
+
+		var o = ( data && data.overview ) || null;
+		var s = ( data && data.summary ) || null;
+
+		// 1. AI readiness (local, always populated).
+		var kpi1 = kpiTile( t( 'aiReadiness', 'AI readiness' ) );
+		grid.appendChild( kpi1.card );
+		var readinessAttr = node.getAttribute( 'data-readiness' );
+		var readiness = ( null === readinessAttr || '' === readinessAttr ) ? null : parseInt( readinessAttr, 10 );
+		if ( null === readiness || isNaN( readiness ) ) {
+			kpi1.valueEl.classList.add( 'is-empty' );
+			kpi1.valueEl.textContent = t( 'notEnoughData' );
+		} else {
+			countUp( kpi1.valueEl, readiness, {} );
+			kpi1.metaEl.textContent = '/100';
+			gauge( kpi1.chartMount, readiness, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-1)' } );
+		}
+
+		// 2. GEO score.
+		var kpi2 = kpiTile( t( 'geoScore' ) );
+		grid.appendChild( kpi2.card );
+		var geoScore = o ? o.geoScore : null;
+		if ( geoScore === null || geoScore === undefined ) {
+			kpi2.valueEl.classList.add( 'is-empty' );
+			kpi2.valueEl.textContent = t( 'notEnoughData' );
+			gauge( kpi2.chartMount, null, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-2)' } );
+		} else {
+			countUp( kpi2.valueEl, geoScore, {} );
+			kpi2.metaEl.textContent = '/100';
+			gauge( kpi2.chartMount, geoScore, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-2)' } );
+		}
+
+		// 3. AI visibility (proportion, n + CI).
+		var kpi3 = kpiTile( t( 'visibility' ) );
+		grid.appendChild( kpi3.card );
+		renderProportionKpi( kpi3, o && o.visibility, 'var(--llemmy-chart-1)' );
+
+		// 4. Share of voice (proportion, n + CI).
+		var kpi4 = kpiTile( t( 'shareOfVoice' ) );
+		grid.appendChild( kpi4.card );
+		renderProportionKpi( kpi4, o && o.shareOfVoice, 'var(--llemmy-chart-3)' );
+
+		// 5. AI sessions: count + sparkline from by_day. A count, not a
+		// proportion, so it carries no n/CI — just the window it was
+		// estimated over.
+		var kpi5 = kpiTile( t( 'aiSessions' ) );
+		grid.appendChild( kpi5.card );
+		if ( s && ( 'number' === typeof s.ai_sessions ) ) {
+			countUp( kpi5.valueEl, s.ai_sessions, {} );
+			kpi5.metaEl.textContent = t( 'estimatedWindow', 'estimated over last %d days' ).replace( '%d', String( s.window_days || ( data && data.window ) || '' ) );
+			sparkline( kpi5.chartMount, ( s.by_day || [] ).map( function ( d ) { return d.ai_sessions; } ), { color: 'var(--llemmy-chart-4)' } );
+		} else {
+			kpi5.valueEl.classList.add( 'is-empty' );
+			kpi5.valueEl.textContent = t( 'notEnoughData' );
+		}
+
+		// 6. Sentiment: mean of n, NO CI (it is not a proportion).
+		var kpi6 = kpiTile( t( 'sentiment' ) );
+		grid.appendChild( kpi6.card );
+		var sentiment = o && o.sentiment;
+		if ( ! sentiment || sentiment.value === null || sentiment.value === undefined || 0 === sentiment.n ) {
+			kpi6.valueEl.classList.add( 'is-empty' );
+			kpi6.valueEl.textContent = t( 'notEnoughData' );
+			gauge( kpi6.chartMount, null, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-5)' } );
+		} else {
+			countUp( kpi6.valueEl, sentiment.value, { decimals: 1 } );
+			kpi6.metaEl.textContent = '(' + t( 'meanOf' ) + ' ' + num( sentiment.n ) + ')';
+			gauge( kpi6.chartMount, sentiment.value, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-5)' } );
+		}
+	}
+
+	// Band C: AI crawlers (LOCAL data). Unlike the other bands this is not
+	// ajax-driven — class-llemmy-admin.php already computed
+	// Llemmy_Crawlers::summary() and printed it as an inline JSON <script>
+	// (never innerHTML'd), so this just reads that and draws the same chart
+	// primitives used everywhere else. No-ops entirely when the card is
+	// absent (crawler tracking off) or we are not on the dashboard screen.
+	function initCrawlersBand() {
+		var band = $( '#llemmy-crawlers' );
+		if ( ! band ) {
+			return;
+		}
+		var dataNode = $( '#llemmy-crawlers-data' );
+		if ( ! dataNode ) {
+			return;
+		}
+		var payload;
+		try {
+			payload = JSON.parse( dataNode.textContent || '{}' );
+		} catch ( e ) {
+			return;
+		}
+
+		var byKind = payload.by_kind || {};
+		donutChart( $( '#llemmy-crawlers-donut', band ), [
+			{ label: t( 'retrieval', 'Retrieval' ), value: byKind.retrieval || 0, color: 'var(--llemmy-chart-1)' },
+			{ label: t( 'training', 'Training' ), value: byKind.training || 0, color: 'var(--llemmy-chart-3)' },
+			{ label: t( 'agent', 'Agent' ), value: byKind.agent || 0, color: 'var(--llemmy-chart-4)' }
+		], { size: 110, thickness: 13, emptyText: t( 'noData' ) } );
+
+		barRows( $( '#llemmy-crawlers-bots', band ), ( payload.top_bots || [] ).map( function ( b, idx ) {
+			return { label: ( b.bot || '' ) + ' (' + ( b.kind || '' ) + ')', value: b.hits || 0, color: 'var(--llemmy-chart-' + ( ( idx % 5 ) + 1 ) + ')' };
+		} ), { emptyText: t( 'noData' ) } );
+
+		barRows( $( '#llemmy-crawlers-paths', band ), ( payload.top_paths || [] ).map( function ( p, idx ) {
+			return { label: p.path || '', value: p.hits || 0, color: 'var(--llemmy-chart-' + ( ( idx % 5 ) + 1 ) + ')' };
+		} ), { emptyText: t( 'noData' ) } );
+
+		var count404 = $( '#llemmy-crawlers-404', band );
+		if ( count404 ) {
+			countUp( count404, payload.err404 || 0, {} );
 		}
 	}
 
@@ -597,6 +1317,7 @@
 			setStatus( status, '' );
 			var data = res.data || {};
 			renderHealth( data );
+			renderHero( data );
 			renderSnapshot( data );
 			renderTraffic( data );
 			renderCitations( data );
@@ -635,6 +1356,10 @@
 				} );
 			} );
 		}
+
+		// Local (non-ajax) band: safe to draw immediately, independent of the
+		// ajax-driven bands above.
+		initCrawlersBand();
 
 		loadDashboard();
 	}

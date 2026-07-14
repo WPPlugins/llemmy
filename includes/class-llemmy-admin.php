@@ -72,18 +72,19 @@ class Llemmy_Admin {
 				</p>
 			</div>
 
-			<!-- GEO snapshot -->
-			<div class="llemmy-card">
-				<h2><?php echo esc_html__( 'GEO snapshot', 'llemmy' ); ?></h2>
-				<div id="llemmy-snapshot" class="llemmy-metrics">
+			<!-- Band A: hero KPI strip. AI readiness is local and always
+			     populated (computed just below); the other five tiles are
+			     filled by admin.js from the ajax payload, each honoring the
+			     same n/CI integrity rules as the rest of this page. -->
+			<?php $readiness_score = Llemmy_Readiness::score( Llemmy_Readiness::checks() ); ?>
+			<div class="llemmy-card llemmy-hero-card">
+				<h2><?php echo esc_html__( 'At a glance', 'llemmy' ); ?></h2>
+				<div id="llemmy-hero" class="llemmy-hero" data-readiness="<?php echo esc_attr( (string) $readiness_score ); ?>">
 					<span class="llemmy-loading"><?php echo esc_html__( 'Loading...', 'llemmy' ); ?></span>
 				</div>
-				<p class="description">
-					<?php echo esc_html__( 'Every proportion is shown with its sample size (n) and 95% confidence interval. Metrics show "not enough data yet" until llemmy has collected enough answers.', 'llemmy' ); ?>
-				</p>
 			</div>
 
-			<!-- AI traffic -->
+			<!-- Band B: AI traffic (area-chart trend + engine donut + confirmed/suspected/other). -->
 			<div class="llemmy-card">
 				<h2>
 					<?php echo esc_html__( 'AI traffic', 'llemmy' ); ?>
@@ -102,7 +103,94 @@ class Llemmy_Admin {
 				</div>
 			</div>
 
-			<!-- Citations -->
+			<!-- Band C: AI crawlers. LOCAL data (no ajax round trip): computed
+			     right here in PHP from Llemmy_Crawlers::summary(), and handed
+			     to admin.js as an inline JSON <script> so the same chart
+			     primitives (never innerHTML) draw it. -->
+			<div class="llemmy-card">
+				<h2>
+					<?php echo esc_html__( 'AI crawlers', 'llemmy' ); ?>
+					<a class="llemmy-see-all" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Llemmy_Plugin::MENU_CRAWLERS ) ); ?>">
+						<?php echo esc_html__( 'See all', 'llemmy' ); ?> &rarr;
+					</a>
+				</h2>
+				<?php if ( ! Llemmy_Settings::is_crawler_tracking_enabled() ) : ?>
+					<p class="llemmy-empty-line">
+						<?php echo esc_html__( 'Crawler tracking is off. Turn it on in settings to see which AI bots read this site.', 'llemmy' ); ?>
+					</p>
+					<p>
+						<a class="button" href="<?php echo esc_url( $settings_url ); ?>">
+							<?php echo esc_html__( 'Go to settings', 'llemmy' ); ?>
+						</a>
+					</p>
+				<?php else : ?>
+					<?php
+					$crawl_days    = 7;
+					$crawl_summary = Llemmy_Crawlers::summary( $crawl_days );
+					$crawl_payload = array(
+						'total'     => $crawl_summary['total'],
+						'err404'    => $crawl_summary['err404'],
+						'by_kind'   => $crawl_summary['by_kind'],
+						'top_bots'  => array_slice( $crawl_summary['top_bots'], 0, 5 ),
+						'top_paths' => array_slice( $crawl_summary['top_paths'], 0, 6 ),
+					);
+					?>
+					<div id="llemmy-crawlers" class="llemmy-crawlers-band">
+						<div class="llemmy-crawlers-grid">
+							<div class="llemmy-crawlers-kind">
+								<h4 class="llemmy-subhead"><?php echo esc_html__( 'By kind', 'llemmy' ); ?></h4>
+								<div class="llemmy-donut-mount" id="llemmy-crawlers-donut"></div>
+							</div>
+							<div class="llemmy-crawlers-headline">
+								<div class="llemmy-kpi llemmy-kpi-inline">
+									<div class="llemmy-kpi-main">
+										<div class="llemmy-kpi-label"><?php echo esc_html__( 'AI-bot 404s', 'llemmy' ); ?></div>
+										<div class="llemmy-kpi-value" id="llemmy-crawlers-404"><?php echo esc_html( number_format_i18n( $crawl_summary['err404'] ) ); ?></div>
+										<div class="llemmy-kpi-meta">
+											<?php
+											echo esc_html(
+												sprintf(
+													/* translators: %d: number of days */
+													__( 'estimated over last %d days', 'llemmy' ),
+													$crawl_days
+												)
+											);
+											?>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="llemmy-crawlers-bots">
+								<h4 class="llemmy-subhead"><?php echo esc_html__( 'Top bots', 'llemmy' ); ?></h4>
+								<div class="llemmy-bars-mount" id="llemmy-crawlers-bots"></div>
+							</div>
+							<div class="llemmy-crawlers-paths">
+								<h4 class="llemmy-subhead"><?php echo esc_html__( 'Top crawled paths', 'llemmy' ); ?></h4>
+								<div class="llemmy-bars-mount" id="llemmy-crawlers-paths"></div>
+							</div>
+						</div>
+					</div>
+					<script type="application/json" id="llemmy-crawlers-data"><?php echo wp_json_encode( $crawl_payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?></script>
+					<p class="description">
+						<?php echo esc_html__( 'Counts come from PHP requests, so a full-page cache or CDN can serve bots without reaching PHP. Treat these as a floor, not a census.', 'llemmy' ); ?>
+					</p>
+				<?php endif; ?>
+			</div>
+
+			<!-- Band D: GEO snapshot. Plain, honest text figures (value, n,
+			     95% CI) beneath the Band A gauges — never regress this to
+			     just the gauges, the exact numbers stay available here. -->
+			<div class="llemmy-card">
+				<h2><?php echo esc_html__( 'GEO snapshot', 'llemmy' ); ?></h2>
+				<div id="llemmy-snapshot" class="llemmy-metrics">
+					<span class="llemmy-loading"><?php echo esc_html__( 'Loading...', 'llemmy' ); ?></span>
+				</div>
+				<p class="description">
+					<?php echo esc_html__( 'Every proportion is shown with its sample size (n) and 95% confidence interval. Metrics show "not enough data yet" until llemmy has collected enough answers.', 'llemmy' ); ?>
+				</p>
+			</div>
+
+			<!-- Band E: citations -->
 			<div class="llemmy-card">
 				<h2><?php echo esc_html__( 'Top cited pages and domains', 'llemmy' ); ?></h2>
 				<div id="llemmy-citations" class="llemmy-citations">
@@ -110,7 +198,7 @@ class Llemmy_Admin {
 				</div>
 			</div>
 
-			<!-- Local AI readiness (works entirely on this site) -->
+			<!-- Band F: local AI readiness (works entirely on this site) -->
 			<div class="llemmy-card">
 				<h2><?php echo esc_html__( 'AI readiness', 'llemmy' ); ?></h2>
 				<?php Llemmy_Readiness::render_panel(); ?>

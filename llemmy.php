@@ -3,7 +3,7 @@
  * Plugin Name:       llemmy - AI Visibility, GEO & AI Traffic Analytics
  * Plugin URI:        https://llemmy.com/features/wordpress
  * Description:       See how ChatGPT, Claude, Perplexity and Google AI talk about your brand, measure your AI traffic, and turn visibility gaps into WordPress content.
- * Version:           0.10.0
+ * Version:           0.11.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            llemmy
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin constants.
  */
-define( 'LLEMMY_VERSION', '0.10.0' );
+define( 'LLEMMY_VERSION', '0.11.0' );
 define( 'LLEMMY_PLUGIN_FILE', __FILE__ );
 define( 'LLEMMY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LLEMMY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

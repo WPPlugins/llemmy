@@ -4,7 +4,7 @@ Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.10.0
+Stable tag: 0.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,10 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 
 == Changelog ==
 
+= 0.11.0 =
+* Redesigned dashboard: a new "At a glance" strip of six animated gauges and counters (AI readiness, GEO score, AI visibility, share of voice, AI sessions, sentiment), a flagship AI-sessions trend chart, an AI-engine breakdown donut, and a new local AI-crawlers summary card, all hand-built inline SVG with no external requests. Every proportion still carries its sample size and 95% confidence interval, and animations respect prefers-reduced-motion.
+* Top cited pages and citation sources now render as bar charts instead of plain lists, easier to scan at a glance.
+
 = 0.10.0 =
 * New first-run experience: activating the plugin opens an instant AI-readiness score (0-100) computed entirely on your server from real site signals, with a visual checklist and one-click fixes. Useful before any llemmy account exists, and it stays on the dashboard after you connect.
 * One-click fixes from the checklist: enable schema, robots.txt AI-crawler rules, llms.txt, AI crawler tracking or IndexNow right from the dashboard. The two integrations that contact an external service once enabled keep their endpoint disclosure on the row, and everything stays strictly opt-in.
@@ -237,6 +241,9 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 * In-editor content brief generation on posts and pages, display and copy only.
 
 == Upgrade Notice ==
+
+= 0.11.0 =
+Redesigned dashboard with animated gauges, a flagship AI-sessions trend chart and an engine breakdown donut, plus a new local AI-crawlers summary card. Purely visual: no new data collection, no new external requests.
 
 = 0.10.0 =
 Adds an instant, local AI-readiness score with one-click fixes as the new first-run dashboard, clearer first-week waiting states, and an easier first campaign.

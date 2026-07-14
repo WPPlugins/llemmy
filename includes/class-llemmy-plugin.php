@@ -462,6 +462,19 @@ class Llemmy_Plugin {
 					'shareOfVoice'         => __( 'Share of voice', 'llemmy' ),
 					'sentiment'            => __( 'Sentiment', 'llemmy' ),
 					'geoScore'             => __( 'GEO score', 'llemmy' ),
+
+					// Hero KPI strip + traffic/crawler charts (Phase 1 rich dashboard).
+					'aiReadiness'          => __( 'AI readiness', 'llemmy' ),
+					/* translators: %d: number of days */
+					'estimatedWindow'      => __( 'estimated over last %d days', 'llemmy' ),
+					'aiSessionsTrend'      => __( 'AI sessions trend', 'llemmy' ),
+					'trafficBreakdown'     => __( 'Confirmed vs suspected vs other', 'llemmy' ),
+					'confirmedAi'          => __( 'Confirmed AI', 'llemmy' ),
+					'suspectedAi'          => __( 'Suspected AI', 'llemmy' ),
+					'trafficEstimatedNote' => __( 'AI sessions are estimated from the on-site llemmy tag over the selected window.', 'llemmy' ),
+					'training'             => __( 'Training', 'llemmy' ),
+					'retrieval'            => __( 'Retrieval', 'llemmy' ),
+					'agent'                => __( 'Agent', 'llemmy' ),
 					'topDomains'           => __( 'Top cited domains', 'llemmy' ),
 					'topPages'             => __( 'Top cited pages', 'llemmy' ),
 					'yourCitedPages'       => __( 'Your pages winning AI citations', 'llemmy' ),
