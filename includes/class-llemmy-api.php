@@ -332,6 +332,32 @@ class Llemmy_Api {
 	}
 
 	/**
+	 * GET /api/v2/stats/metric-series?range=&res=
+	 *
+	 * Visibility/share-of-voice/citation-rate/position/sentiment time series,
+	 * you vs competitors, each point carrying n + a 95% Wilson CI.
+	 *
+	 * @param string $range 7d|30d|90d|all.
+	 * @param string $res   day|week|month (auto-widened server-side).
+	 * @return array array( $data, $error )
+	 */
+	public function metric_series( $range = '30d', $res = 'day' ) {
+		return $this->get( '/api/v2/stats/metric-series', array( 'range' => (string) $range, 'res' => (string) $res ) );
+	}
+
+	/**
+	 * GET /api/v2/tag/funnel?window=
+	 *
+	 * On-site AI-vs-organic conversion funnel (landed/engaged/intent/converted).
+	 *
+	 * @param int $window Window in days.
+	 * @return array array( $data, $error )
+	 */
+	public function tag_funnel( $window = 28 ) {
+		return $this->get( '/api/v2/tag/funnel', array( 'window' => (int) $window ) );
+	}
+
+	/**
 	 * POST /api/v2/content/brief
 	 *
 	 * @param array $args { title?, topic?, url?, keywords?[], tone? }.

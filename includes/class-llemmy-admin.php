@@ -103,6 +103,16 @@ class Llemmy_Admin {
 				</div>
 			</div>
 
+			<!-- Band B2: visibility over time. You vs competitors, daily refresh
+			     (never "real time"). Own ajax round trip (llemmy_metric_series)
+			     so it loads independently of the Band B traffic window. -->
+			<div class="llemmy-card">
+				<h2><?php echo esc_html__( 'Visibility over time', 'llemmy' ); ?></h2>
+				<div id="llemmy-visibility-trend" class="llemmy-visibility-trend">
+					<span class="llemmy-loading"><?php echo esc_html__( 'Loading...', 'llemmy' ); ?></span>
+				</div>
+			</div>
+
 			<!-- Band C: AI crawlers. LOCAL data (no ajax round trip): computed
 			     right here in PHP from Llemmy_Crawlers::summary(), and handed
 			     to admin.js as an inline JSON <script> so the same chart
@@ -198,7 +208,16 @@ class Llemmy_Admin {
 				</div>
 			</div>
 
-			<!-- Band F: local AI readiness (works entirely on this site) -->
+			<!-- Band F: AI referral funnel. Landed -> engaged -> intent -> converted,
+			     AI vs suspected-AI vs organic, estimated from the on-site tag. -->
+			<div class="llemmy-card">
+				<h2><?php echo esc_html__( 'AI referral funnel', 'llemmy' ); ?></h2>
+				<div id="llemmy-funnel" class="llemmy-funnel">
+					<span class="llemmy-loading"><?php echo esc_html__( 'Loading...', 'llemmy' ); ?></span>
+				</div>
+			</div>
+
+			<!-- Band G: local AI readiness (works entirely on this site) -->
 			<div class="llemmy-card">
 				<h2><?php echo esc_html__( 'AI readiness', 'llemmy' ); ?></h2>
 				<?php Llemmy_Readiness::render_panel(); ?>

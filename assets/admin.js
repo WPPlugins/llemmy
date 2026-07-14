@@ -304,6 +304,14 @@
 		return d;
 	}
 
+	// Extract a raw finite number from either a plain value or a { value, n, ciLow, ciHigh } point
+	// object (the metric-series API shape) — mirrors the same convention buildPath/areaPathFromLine
+	// already use for null-safe gap handling, so callers can pass API points straight through.
+	function pointValue( v ) {
+		var value = ( v && typeof v === 'object' ) ? v.value : v;
+		return ( value === null || value === undefined || ! isFinite( value ) ) ? null : Number( value );
+	}
+
 	// rAF-driven number count-up with tabular-nums-friendly formatting.
 	// opts: { ms, suffix, decimals }. decimals>0 uses the 1-decimal pct()
 	// trim used elsewhere for proportions; decimals=0 (default) uses num().
@@ -694,6 +702,265 @@
 
 		mount.appendChild( svg );
 		drawInPath( linePath );
+	}
+
+	/**
+	 * Multi-line chart (visibility/sentiment trend, you vs competitors). Ports
+	 * the app's MultiLineChart.tsx to zero-build inline SVG: gridlines at
+	 * 0/.5/1 * max, gap-on-null pen lift (reuses buildPath, which already
+	 * accepts either plain numbers or { value, ... } points), your-brand
+	 * emphasized (thicker stroke + end dot), competitors dimmer. A clean
+	 * static multi-line is the requirement here; hover/tooltip is
+	 * intentionally skipped to keep this a dependency-free primitive.
+	 *
+	 * @param {Element} mount  Container to render into.
+	 * @param {Array}   series [{ name, color, points, primary }]. `points`
+	 *                         entries are plain numbers or metric-series
+	 *                         points ({ value, n, ciLow, ciHigh }); null/
+	 *                         undefined values are gaps.
+	 * @param {Object}  opts   { labels, height, max, unit, emptyText, legend }.
+	 */
+	function multiLine( mount, series, opts ) {
+		if ( ! mount ) {
+			return;
+		}
+		opts = opts || {};
+		clear( mount );
+		mount.classList.add( 'llemmy-chart', 'llemmy-multiline-chart' );
+
+		series = ( series || [] ).filter( function ( s ) { return s && s.points && s.points.length; } );
+		var anyFinite = series.some( function ( s ) {
+			return s.points.some( function ( p ) { return null !== pointValue( p ); } );
+		} );
+		if ( ! series.length || ! anyFinite ) {
+			mount.appendChild( emptyLine( opts.emptyText || t( 'notEnoughData' ) ) );
+			return;
+		}
+
+		var width = 600;
+		var height = opts.height || 180;
+		var padX = 30, padRight = 8, padY = 12, padBottom = 18;
+		var innerW = width - padX - padRight;
+		var innerH = height - padY - padBottom;
+		var n = Math.max.apply( null, series.map( function ( s ) { return s.points.length; } ) );
+
+		var max = ( opts.max === undefined || null === opts.max ) ? 0 : opts.max;
+		if ( ! max ) {
+			series.forEach( function ( s ) {
+				s.points.forEach( function ( p ) {
+					var v = pointValue( p );
+					if ( null !== v && v > max ) {
+						max = v;
+					}
+				} );
+			} );
+			max = Math.max( 1, max );
+		}
+
+		function xFn( i ) {
+			return padX + ( n <= 1 ? innerW / 2 : ( i / ( n - 1 ) ) * innerW );
+		}
+		function yFn( v ) {
+			return padY + innerH - ( Math.max( 0, v ) / max ) * innerH;
+		}
+
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'none', 'class': 'llemmy-multiline-svg', 'aria-hidden': 'true' } );
+
+		// Gridlines at 0 / .5 / 1 * max, with a y-axis value label.
+		[ 0, 0.5, 1 ].forEach( function ( f ) {
+			var gy = yFn( max * f );
+			svg.appendChild( svgEl( 'line', { x1: padX, x2: width - padRight, y1: gy.toFixed( 1 ), y2: gy.toFixed( 1 ), 'class': 'llemmy-chart-baseline' } ) );
+			var label = svgEl( 'text', { x: padX - 6, y: ( gy + 3 ).toFixed( 1 ), 'text-anchor': 'end', 'class': 'llemmy-chart-tick' } );
+			setTextContent( label, Math.round( max * f ) + ( opts.unit || '' ) );
+			svg.appendChild( label );
+		} );
+
+		// x-axis labels: first, middle, last (when provided).
+		var labels = opts.labels || [];
+		if ( labels.length ) {
+			[ 0, Math.floor( ( n - 1 ) / 2 ), n - 1 ].forEach( function ( i ) {
+				if ( ! labels[ i ] ) {
+					return;
+				}
+				var lx = xFn( i );
+				var lbl = svgEl( 'text', { x: lx.toFixed( 1 ), y: height - 4, 'text-anchor': 'middle', 'class': 'llemmy-chart-tick' } );
+				setTextContent( lbl, labels[ i ] );
+				svg.appendChild( lbl );
+			} );
+		}
+
+		// Draw competitors first, the primary (your-brand) series last so it sits on top.
+		var ordered = series.slice().sort( function ( a, b ) { return ( a.primary ? 1 : 0 ) - ( b.primary ? 1 : 0 ); } );
+		var drawn = [];
+		ordered.forEach( function ( s, idx ) {
+			var color = s.color || ( 'var(--llemmy-chart-' + ( ( idx % 5 ) + 1 ) + ')' );
+			var lineD = buildPath( s.points, xFn, yFn );
+			if ( ! lineD ) {
+				return;
+			}
+			var path = svgEl( 'path', {
+				d: lineD, fill: 'none', stroke: color,
+				'stroke-width': s.primary ? '3' : '1.5',
+				'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+				'vector-effect': 'non-scaling-stroke',
+				opacity: s.primary ? '1' : '0.7',
+				'class': 'llemmy-multiline-line'
+			} );
+			svg.appendChild( path );
+			drawn.push( path );
+
+			// End dot on the your-brand line only, matching the app's emphasis.
+			if ( s.primary ) {
+				var lastIdx = -1;
+				for ( var i = s.points.length - 1; i >= 0; i-- ) {
+					if ( null !== pointValue( s.points[ i ] ) ) {
+						lastIdx = i;
+						break;
+					}
+				}
+				if ( lastIdx >= 0 ) {
+					svg.appendChild( svgEl( 'circle', {
+						cx: xFn( lastIdx ).toFixed( 1 ), cy: yFn( pointValue( s.points[ lastIdx ] ) ).toFixed( 1 ), r: '3.5',
+						fill: color, stroke: 'var(--llemmy-bg)', 'stroke-width': '2', 'vector-effect': 'non-scaling-stroke'
+					} ) );
+				}
+			}
+		} );
+
+		mount.appendChild( svg );
+		drawn.forEach( drawInPath );
+
+		if ( false !== opts.legend ) {
+			var legend = el( 'div', { 'class': 'llemmy-chart-legend' } );
+			series.forEach( function ( s, idx ) {
+				var item = el( 'span', { 'class': 'llemmy-chart-legend-item' + ( s.primary ? ' is-primary' : '' ) } );
+				var chip = el( 'span', { 'class': 'llemmy-chart-legend-chip' } );
+				chip.style.background = s.color || ( 'var(--llemmy-chart-' + ( ( idx % 5 ) + 1 ) + ')' );
+				item.appendChild( chip );
+				item.appendChild( el( 'span', null, s.name || '' ) );
+				legend.appendChild( item );
+			} );
+			mount.appendChild( legend );
+		}
+	}
+
+	/**
+	 * Grouped vertical bar chart (campaign baseline vs current, per metric).
+	 * Ports the app's GroupedBarChart.tsx: gridlines at 0/.5/1 * max, one
+	 * group per metric with a bar per series, rounded tops, group labels, a
+	 * legend, and an optional signed delta label above each group.
+	 *
+	 * @param {Element} mount  Container to render into.
+	 * @param {Array}   groups [{ label, values, delta }]. `values` aligns to
+	 *                         opts.series (plain numbers or metric-series
+	 *                         points); a null/undefined entry draws no bar.
+	 *                         `delta` is an optional pre-formatted signed
+	 *                         string (e.g. "+4.2%") shown above the group.
+	 * @param {Object}  opts   { series: [{ name, color }], height, max, unit, emptyText }.
+	 */
+	function groupedBars( mount, groups, opts ) {
+		if ( ! mount ) {
+			return;
+		}
+		opts = opts || {};
+		clear( mount );
+		mount.classList.add( 'llemmy-chart', 'llemmy-grouped-bars' );
+
+		var series = opts.series || [];
+		groups = ( groups || [] ).filter( function ( g ) { return g && g.values; } );
+		var anyFinite = groups.some( function ( g ) {
+			return g.values.some( function ( v ) { return null !== pointValue( v ); } );
+		} );
+		if ( ! groups.length || ! series.length || ! anyFinite ) {
+			mount.appendChild( emptyLine( opts.emptyText || t( 'notEnoughData' ) ) );
+			return;
+		}
+
+		var width = 600;
+		var height = opts.height || 180;
+		var padX = 28, padRight = 8, padY = 10, padBottom = 20;
+		var innerW = width - padX - padRight;
+		var innerH = height - padY - padBottom;
+
+		var max = ( opts.max === undefined || null === opts.max ) ? 0 : opts.max;
+		if ( ! max ) {
+			groups.forEach( function ( g ) {
+				g.values.forEach( function ( v ) {
+					var val = pointValue( v );
+					if ( null !== val && val > max ) {
+						max = val;
+					}
+				} );
+			} );
+			max = Math.max( 1, max );
+		}
+
+		function yFn( v ) {
+			return padY + innerH - ( Math.max( 0, v ) / max ) * innerH;
+		}
+
+		var groupW = innerW / groups.length;
+		var barGap = 3;
+		var barW = Math.max( 2, ( groupW * 0.6 - barGap * ( series.length - 1 ) ) / series.length );
+
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'none', 'class': 'llemmy-grouped-bars-svg', 'aria-hidden': 'true' } );
+
+		[ 0, 0.5, 1 ].forEach( function ( f ) {
+			var gy = yFn( max * f );
+			svg.appendChild( svgEl( 'line', { x1: padX, x2: width - padRight, y1: gy.toFixed( 1 ), y2: gy.toFixed( 1 ), 'class': 'llemmy-chart-baseline' } ) );
+			var label = svgEl( 'text', { x: padX - 6, y: ( gy + 3 ).toFixed( 1 ), 'text-anchor': 'end', 'class': 'llemmy-chart-tick' } );
+			setTextContent( label, Math.round( max * f ) + ( opts.unit || '' ) );
+			svg.appendChild( label );
+		} );
+
+		groups.forEach( function ( g, gi ) {
+			var gx = padX + gi * groupW + ( groupW - ( barW * series.length + barGap * ( series.length - 1 ) ) ) / 2;
+			var barTops = [];
+			g.values.forEach( function ( v, si ) {
+				var val = pointValue( v );
+				if ( null === val ) {
+					return;
+				}
+				var barY = yFn( val );
+				barTops.push( barY );
+				svg.appendChild( svgEl( 'rect', {
+					x: ( gx + si * ( barW + barGap ) ).toFixed( 1 ), y: barY.toFixed( 1 ),
+					width: barW.toFixed( 1 ), height: Math.max( 0, padY + innerH - barY ).toFixed( 1 ),
+					rx: '1.5', fill: ( series[ si ] && series[ si ].color ) || 'var(--llemmy-chart-1)',
+					'class': 'llemmy-grouped-bar'
+				} ) );
+			} );
+
+			var groupLabel = svgEl( 'text', { x: ( padX + gi * groupW + groupW / 2 ).toFixed( 1 ), y: height - 4, 'text-anchor': 'middle', 'class': 'llemmy-chart-tick' } );
+			setTextContent( groupLabel, g.label || '' );
+			svg.appendChild( groupLabel );
+
+			if ( g.delta && barTops.length ) {
+				var deltaTop = Math.min.apply( null, barTops );
+				var deltaCls = 'llemmy-grouped-bar-delta';
+				if ( /^\+/.test( g.delta ) ) {
+					deltaCls += ' is-up';
+				} else if ( /^-/.test( g.delta ) ) {
+					deltaCls += ' is-down';
+				}
+				var deltaLabel = svgEl( 'text', { x: ( padX + gi * groupW + groupW / 2 ).toFixed( 1 ), y: Math.max( 8, deltaTop - 4 ).toFixed( 1 ), 'text-anchor': 'middle', 'class': deltaCls } );
+				setTextContent( deltaLabel, g.delta );
+				svg.appendChild( deltaLabel );
+			}
+		} );
+
+		mount.appendChild( svg );
+
+		var legend = el( 'div', { 'class': 'llemmy-chart-legend' } );
+		series.forEach( function ( s ) {
+			var item = el( 'span', { 'class': 'llemmy-chart-legend-item' } );
+			var chip = el( 'span', { 'class': 'llemmy-chart-legend-chip' } );
+			chip.style.background = s.color || 'var(--llemmy-chart-1)';
+			item.appendChild( chip );
+			item.appendChild( el( 'span', null, s.name || '' ) );
+			legend.appendChild( item );
+		} );
+		mount.appendChild( legend );
 	}
 
 	/**
@@ -1156,6 +1423,123 @@
 		}
 	}
 
+	// Band B2: visibility over time (you vs competitors). Own ajax round trip
+	// (llemmy_metric_series), independent of the Band B traffic window — this
+	// chart is always the last 30 days, daily resolution.
+	function renderVisibilityTrend( data ) {
+		var node = $( '#llemmy-visibility-trend' );
+		if ( ! node ) {
+			return;
+		}
+		clear( node );
+
+		var buckets = ( data && data.buckets ) || [];
+		var metrics = ( data && data.metrics ) || {};
+		var visibility = metrics.visibility;
+
+		if ( ! buckets.length || ! visibility || ! visibility.brands || ! visibility.brands.length ) {
+			node.appendChild( el( 'p', { 'class': 'llemmy-empty-line' }, t( 'trendPending', t( 'notEnoughData' ) ) ) );
+			return;
+		}
+
+		var labels = buckets.map( function ( b ) { return fmtDate( b.date ); } );
+
+		function toSeries( metricSeries ) {
+			return ( metricSeries.brands || [] ).map( function ( b, idx ) {
+				return {
+					name: b.name || '',
+					primary: !! b.primary,
+					color: b.primary ? 'var(--llemmy-chart-1)' : ( 'var(--llemmy-chart-' + ( ( idx % 4 ) + 2 ) + ')' ),
+					points: b.points || []
+				};
+			} );
+		}
+
+		node.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'visibility' ) ) );
+		var visMount = el( 'div', { 'class': 'llemmy-multiline-mount' } );
+		node.appendChild( visMount );
+		multiLine( visMount, toSeries( visibility ), { labels: labels, max: 100, unit: '%', emptyText: t( 'noData' ) } );
+
+		// Sentiment over the same window, when the metric has data — a smaller
+		// companion chart, no legend duplication (same brand colors/order).
+		var sentiment = metrics.sentiment;
+		if ( sentiment && sentiment.brands && sentiment.brands.length ) {
+			node.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, t( 'sentiment' ) ) );
+			var sentMount = el( 'div', { 'class': 'llemmy-multiline-mount llemmy-multiline-mount-small' } );
+			node.appendChild( sentMount );
+			multiLine( sentMount, toSeries( sentiment ), { labels: labels, max: 100, height: 120, legend: false, emptyText: t( 'noData' ) } );
+		}
+
+		node.appendChild( el( 'p', { 'class': 'description' }, t( 'trendDailyNote' ) ) );
+	}
+
+	function loadVisibilityTrend() {
+		ajax( 'llemmy_metric_series', { range: '30d' } ).then( function ( res ) {
+			renderVisibilityTrend( ( res && res.success ) ? ( res.data || {} ) : null );
+		} );
+	}
+
+	// Band F: AI referral funnel (landed -> engaged -> intent -> converted),
+	// split by channel. One barRows column per channel that had any landed
+	// sessions, so the drop-off within each channel reads as a shrinking bar
+	// stack; channels with zero landed sessions in the window are omitted
+	// rather than shown as a row of empty bars.
+	function renderFunnel( data ) {
+		var node = $( '#llemmy-funnel' );
+		if ( ! node ) {
+			return;
+		}
+		clear( node );
+
+		var channels = ( data && data.channels ) || [];
+		var windowDays = ( data && data.window_days ) || 0;
+		var withData = channels.filter( function ( c ) { return c && c.landed > 0; } );
+
+		if ( ! withData.length ) {
+			node.appendChild( el( 'p', { 'class': 'llemmy-empty-line' }, t( 'notEnoughData' ) ) );
+			return;
+		}
+
+		var stageKeys = [ 'landed', 'engaged', 'intent', 'converted' ];
+		var stageLabels = {
+			landed: t( 'funnelLanded' ),
+			engaged: t( 'funnelEngaged' ),
+			intent: t( 'funnelIntent' ),
+			converted: t( 'funnelConverted' )
+		};
+		var channelColor = {
+			'AI': 'var(--llemmy-chart-1)',
+			'Suspected AI': 'var(--llemmy-chart-3)',
+			'Organic': 'var(--llemmy-chart-5)'
+		};
+		var channelLabel = {
+			'AI': t( 'funnelChannelAi' ),
+			'Suspected AI': t( 'funnelChannelSuspected' ),
+			'Organic': t( 'funnelChannelOrganic' )
+		};
+
+		var grid = el( 'div', { 'class': 'llemmy-funnel-grid' } );
+		withData.forEach( function ( c ) {
+			var col = el( 'div', { 'class': 'llemmy-funnel-col' } );
+			col.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, channelLabel[ c.channel ] || c.channel || '' ) );
+			var mount = el( 'div', { 'class': 'llemmy-bars-mount' } );
+			col.appendChild( mount );
+			barRows( mount, stageKeys.map( function ( key ) {
+				return { label: stageLabels[ key ], value: c[ key ] || 0, color: channelColor[ c.channel ] || 'var(--llemmy-chart-1)' };
+			} ), { peak: c.landed || 1 } );
+			grid.appendChild( col );
+		} );
+		node.appendChild( grid );
+
+		node.appendChild( el( 'p', { 'class': 'description' }, t( 'funnelEstimatedNote' ).replace( '%d', String( windowDays ) ) ) );
+	}
+
+	function loadFunnel() {
+		ajax( 'llemmy_tag_funnel', { window: '28' } ).then( function ( res ) {
+			renderFunnel( ( res && res.success ) ? ( res.data || {} ) : null );
+		} );
+	}
+
 	// Fill a hero KPI tile's value/meta/gauge for a proportion metric
 	// (value/n/ciLow/ciHigh, 0..100). Reuses the same "n=0/null -> not enough
 	// data yet" integrity rule as proportionNode; the gauge itself never
@@ -1331,7 +1715,15 @@
 
 		var refreshBtn = $( '#llemmy-refresh-dashboard' );
 		if ( refreshBtn ) {
-			refreshBtn.addEventListener( 'click', loadDashboard );
+			refreshBtn.addEventListener( 'click', function () {
+				loadDashboard();
+				if ( $( '#llemmy-visibility-trend' ) ) {
+					loadVisibilityTrend();
+				}
+				if ( $( '#llemmy-funnel' ) ) {
+					loadFunnel();
+				}
+			} );
 		}
 
 		var windowSel = $( '#llemmy-window' );
@@ -1362,6 +1754,15 @@
 		initCrawlersBand();
 
 		loadDashboard();
+
+		// Own ajax round trips, guarded on their mount existing (both bands are
+		// dashboard-only): visibility/sentiment over time, then the referral funnel.
+		if ( $( '#llemmy-visibility-trend' ) ) {
+			loadVisibilityTrend();
+		}
+		if ( $( '#llemmy-funnel' ) ) {
+			loadFunnel();
+		}
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -2071,20 +2472,30 @@
 	/*  Campaigns                                                          */
 	/* ------------------------------------------------------------------ */
 
-	// Signed delta between current and baseline proportion values.
-	function deltaNode( baseline, current ) {
-		var wrap = el( 'span', { 'class': 'llemmy-delta' } );
-		// No delta unless BOTH sides have answers behind them (n > 0).
+	// Signed delta as plain text (e.g. "+4.2%"), or '' when either side lacks
+	// answers behind it (n=0/null) — there is no honest delta to show then.
+	// Shared by deltaNode() below and the groupedBars delta labels in
+	// renderCampaignDetail().
+	function formatDelta( baseline, current ) {
 		if ( ! baseline || baseline.value === null || baseline.value === undefined || 0 === baseline.n ||
 			! current || current.value === null || current.value === undefined || 0 === current.n ) {
-			wrap.textContent = '';
-			return wrap;
+			return '';
 		}
 		var d = Number( current.value ) - Number( baseline.value );
 		var sign = ( d > 0 ) ? '+' : '';
-		var cls = ( d > 0 ) ? 'is-up' : ( d < 0 ? 'is-down' : 'is-flat' );
+		return sign + pct( d ) + '%';
+	}
+
+	// Signed delta between current and baseline proportion values, as a DOM node.
+	function deltaNode( baseline, current ) {
+		var text = formatDelta( baseline, current );
+		var wrap = el( 'span', { 'class': 'llemmy-delta' } );
+		if ( ! text ) {
+			return wrap;
+		}
+		var cls = ( text.charAt( 0 ) === '+' ) ? 'is-up' : ( text.charAt( 0 ) === '-' ? 'is-down' : 'is-flat' );
 		wrap.className = 'llemmy-delta ' + cls;
-		wrap.textContent = sign + pct( d ) + '%';
+		wrap.textContent = text;
 		return wrap;
 	}
 
@@ -2139,6 +2550,31 @@
 		var current = data.current || {};
 		var meta = data.meta || {};
 
+		// Visual: baseline vs current grouped bars, one group per metric. Sentiment
+		// gets no delta label here either, mirroring impactRow()'s isSentiment skip
+		// (it is a mean score, not a proportion — no apples-to-apples % delta).
+		var chartGroups = [
+			{ label: t( 'visibility' ), values: [ pointValue( baseline.visibility ), pointValue( current.visibility ) ], delta: formatDelta( baseline.visibility, current.visibility ) },
+			{ label: t( 'shareOfVoice' ), values: [ pointValue( baseline.shareOfVoice ), pointValue( current.shareOfVoice ) ], delta: formatDelta( baseline.shareOfVoice, current.shareOfVoice ) },
+			{ label: t( 'sentiment' ), values: [ pointValue( baseline.sentiment ), pointValue( current.sentiment ) ], delta: '' },
+			{ label: t( 'citationRate' ), values: [ pointValue( baseline.citationRate ), pointValue( current.citationRate ) ], delta: formatDelta( baseline.citationRate, current.citationRate ) }
+		];
+		var chartMount = el( 'div', { 'class': 'llemmy-grouped-bars-mount' } );
+		node.appendChild( chartMount );
+		groupedBars( chartMount, chartGroups, {
+			series: [
+				{ name: t( 'baseline' ), color: 'var(--llemmy-chart-5)' },
+				{ name: t( 'current' ), color: 'var(--llemmy-chart-1)' }
+			],
+			// No axis unit: this chart mixes percent metrics with sentiment (a
+			// 0-100 mean score, not a percentage) on one shared 0-100 scale, so a
+			// "%" suffix on every tick would mislabel the sentiment group.
+			max: 100,
+			emptyText: t( 'notEnoughData' )
+		} );
+
+		// Exact figures (n + 95% CI per proportion) below the chart — never regress
+		// to the visual alone, the honest numbers stay available here.
 		var grid = el( 'div', { 'class': 'llemmy-impact' } );
 		grid.appendChild( impactRow( t( 'visibility' ), baseline.visibility, current.visibility, false ) );
 		grid.appendChild( impactRow( t( 'shareOfVoice' ), baseline.shareOfVoice, current.shareOfVoice, false ) );

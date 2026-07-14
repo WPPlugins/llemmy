@@ -1516,6 +1516,95 @@ a.llemmy-bar-row-label:hover {
 	text-decoration: none;
 }
 
+/* Shared chart chrome: gridline tick labels + a wrap-friendly legend row,
+   used by both the multi-line and grouped-bar charts below. */
+.llemmy-chart-tick {
+	fill: var(--llemmy-muted);
+	font-size: 9px;
+}
+
+.llemmy-chart-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin-top: 8px;
+}
+
+.llemmy-chart-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--llemmy-muted);
+}
+
+.llemmy-chart-legend-item.is-primary {
+	color: var(--llemmy-ink);
+	font-weight: 600;
+}
+
+.llemmy-chart-legend-chip {
+	width: 10px;
+	height: 3px;
+	border-radius: 2px;
+	flex: none;
+}
+
+/* Band B2: visibility over time (multi-line, you vs competitors). */
+.llemmy-multiline-svg {
+	display: block;
+	width: 100%;
+	height: 180px;
+}
+
+.llemmy-multiline-mount + .llemmy-subhead {
+	margin-top: 18px;
+}
+
+.llemmy-multiline-mount-small .llemmy-multiline-svg {
+	height: 120px;
+}
+
+.llemmy-multiline-line {
+	transition: opacity 0.3s ease;
+}
+
+/* Campaigns: baseline-vs-current grouped bars, above the exact-figures grid. */
+.llemmy-grouped-bars-mount {
+	margin-bottom: 18px;
+}
+
+.llemmy-grouped-bars-svg {
+	display: block;
+	width: 100%;
+	height: 180px;
+}
+
+.llemmy-grouped-bar {
+	transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1), y 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.llemmy-grouped-bar-delta {
+	fill: var(--llemmy-muted);
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.llemmy-grouped-bar-delta.is-up {
+	fill: var(--llemmy-ok);
+}
+
+.llemmy-grouped-bar-delta.is-down {
+	fill: var(--llemmy-error);
+}
+
+/* Band F: AI referral funnel — one barRows column per channel with traffic. */
+.llemmy-funnel-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 20px;
+}
+
 /* Motion: every animation above degrades to its resting (fully drawn /
    fully swept / fully faded-in) state instead of being skipped mid-way. */
 @media (prefers-reduced-motion: reduce) {
@@ -1525,7 +1614,8 @@ a.llemmy-bar-row-label:hover {
 		animation: none;
 	}
 
-	.llemmy-bar-row-fill {
+	.llemmy-bar-row-fill,
+	.llemmy-grouped-bar {
 		transition: none;
 	}
 }

@@ -4,7 +4,7 @@ Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.11.0
+Stable tag: 0.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -154,15 +154,22 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 
 == Screenshots ==
 
-1. The GEO dashboard in wp-admin: visibility, share of voice, sentiment and GEO score, each with sample size and a 95% confidence interval, plus AI traffic by engine and your top cited pages.
-2. Content Studio: your AI visibility gaps as actionable opportunities, each one a click away from a brief and a WordPress draft.
-3. Campaigns: baseline versus current visibility, share of voice, sentiment and citation rate, with confidence intervals, and the content this site shipped against the campaign.
-4. Settings: connect with an API key, pick a project, and control the AI-traffic tag and footer badge.
-5. The in-editor content brief, generated for the post you are writing.
-6. The AI Crawlers screen: AI bot hits for the last 7 days, split into training and retrieval, with verified hits, top bots, top crawled paths and bot 404s. Bots only, no visitor data.
-7. Settings: the AI crawler tracking and IndexNow toggles, with a test ping button and the log of recent pings.
+1. The GEO dashboard in wp-admin: AI readiness and GEO score, plus visibility, share of voice and sentiment, each with its sample size and a 95% confidence interval, alongside the AI-sessions trend and your traffic split by AI engine.
+2. The dashboard continued: your visibility over time against competitors, and the AI referral funnel from landed to converted, split into AI, suspected-AI and organic traffic.
+3. Content Studio: your AI visibility gaps as actionable opportunities, each one a click away from a brief and a WordPress draft.
+4. Campaigns: baseline versus current visibility, share of voice, sentiment and citation rate, with confidence intervals, and the content this site shipped against the campaign.
+5. Settings: connect with an API key, pick a project, and control the AI-traffic tag and footer badge.
+6. The in-editor content brief, generated for the post you are writing.
+7. The AI Crawlers screen: AI bot hits for the last 7 days, split into training and retrieval, with verified hits, top bots, top crawled paths and bot 404s. Bots only, no visitor data.
+8. Settings: the AI crawler tracking and IndexNow toggles, with a test ping button and the log of recent pings.
 
 == Changelog ==
+
+= 0.12.0 =
+* Visibility over time: a new dashboard chart plots your AI visibility (and, when available, sentiment) day by day against your tracked competitors, over the last 30 days, hand-built inline SVG with no external requests. A note makes clear this is a daily refresh, not real time.
+* Campaign impact now includes a baseline-versus-current bar chart for visibility, share of voice, sentiment and citation rate, with a signed change label per metric, above the existing exact figures (still shown with their sample size and 95% confidence interval).
+* New AI referral funnel card: landed, engaged, intent and converted sessions broken out by AI, suspected AI and organic traffic, estimated from the on-site tag over the last 28 days.
+* All three charts reuse the same zero-build chart primitives as the rest of the dashboard: no new dependencies, no new external requests, animations respect prefers-reduced-motion, and every empty state says "not enough data yet" rather than guessing.
 
 = 0.11.0 =
 * Redesigned dashboard: a new "At a glance" strip of six animated gauges and counters (AI readiness, GEO score, AI visibility, share of voice, AI sessions, sentiment), a flagship AI-sessions trend chart, an AI-engine breakdown donut, and a new local AI-crawlers summary card, all hand-built inline SVG with no external requests. Every proportion still carries its sample size and 95% confidence interval, and animations respect prefers-reduced-motion.

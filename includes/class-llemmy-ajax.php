@@ -44,6 +44,8 @@ class Llemmy_Ajax {
 		add_action( 'wp_ajax_llemmy_dismiss_review', array( $this, 'dismiss_review' ) );
 		add_action( 'wp_ajax_llemmy_indexnow_test', array( $this, 'indexnow_test' ) );
 		add_action( 'wp_ajax_llemmy_dashboard_data', array( $this, 'dashboard_data' ) );
+		add_action( 'wp_ajax_llemmy_metric_series', array( $this, 'metric_series' ) );
+		add_action( 'wp_ajax_llemmy_tag_funnel', array( $this, 'tag_funnel' ) );
 		add_action( 'wp_ajax_llemmy_recheck_tag', array( $this, 'recheck_tag' ) );
 		add_action( 'wp_ajax_llemmy_generate_brief', array( $this, 'generate_brief' ) );
 
@@ -644,6 +646,79 @@ class Llemmy_Ajax {
 		);
 
 		wp_send_json_success( $out );
+	}
+
+	/*
+	 * ------------------------------------------------------------------
+	 *  metric_series: proxy the visibility/SoV/citation/position/sentiment
+	 *  time series (you vs competitors) for the "Visibility over time" band.
+	 * ------------------------------------------------------------------
+	 */
+
+	/**
+	 * Fetch the per-metric, per-brand time series for the dashboard trend charts.
+	 *
+	 * Raw pass-through of the llemmy API response, same as dashboard_data: the
+	 * shape (buckets + metrics{...brands{...points{value,n,ciLow,ciHigh}}})
+	 * already carries n/CI per point, and every value renders via textContent
+	 * client-side, never innerHTML, so no field whitelist is needed here.
+	 *
+	 * @return void
+	 */
+	public function metric_series() {
+		$this->guard( 'manage_options' );
+
+		$range          = $this->post_text( 'range', '30d' );
+		$allowed_ranges = array( '7d', '30d', '90d', 'all' );
+		if ( ! in_array( $range, $allowed_ranges, true ) ) {
+			$range = '30d';
+		}
+
+		$api = new Llemmy_Api();
+		if ( ! $api->is_connected() ) {
+			wp_send_json_error( array( 'message' => __( 'llemmy is not connected. Add your API key in settings.', 'llemmy' ) ) );
+		}
+
+		list( $data, $error ) = $api->metric_series( $range, 'day' );
+		if ( '' !== $error ) {
+			wp_send_json_error( array( 'message' => $error ) );
+		}
+
+		wp_send_json_success( is_array( $data ) ? $data : array() );
+	}
+
+	/*
+	 * ------------------------------------------------------------------
+	 *  tag_funnel: proxy the AI-vs-organic on-site conversion funnel.
+	 * ------------------------------------------------------------------
+	 */
+
+	/**
+	 * Fetch the windowed AI-vs-organic on-site conversion funnel.
+	 *
+	 * Raw pass-through, same rationale as metric_series() above.
+	 *
+	 * @return void
+	 */
+	public function tag_funnel() {
+		$this->guard( 'manage_options' );
+
+		$window = absint( $this->post_text( 'window', '28' ) );
+		if ( $window < 1 || $window > 90 ) {
+			$window = 28;
+		}
+
+		$api = new Llemmy_Api();
+		if ( ! $api->is_connected() ) {
+			wp_send_json_error( array( 'message' => __( 'llemmy is not connected. Add your API key in settings.', 'llemmy' ) ) );
+		}
+
+		list( $data, $error ) = $api->tag_funnel( $window );
+		if ( '' !== $error ) {
+			wp_send_json_error( array( 'message' => $error ) );
+		}
+
+		wp_send_json_success( is_array( $data ) ? $data : array() );
 	}
 
 	/*

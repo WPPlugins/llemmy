@@ -492,6 +492,19 @@ class Llemmy_Plugin {
 					'trafficPending'       => __( 'No AI sessions recorded for this window yet. Once the tag sees its first AI-referred visit, engines show up here.', 'llemmy' ),
 					'readinessSaved'       => __( 'Done. Score updated.', 'llemmy' ),
 
+					// Phase 2: visibility-over-time + referral funnel bands.
+					'trendPending'         => __( 'Not enough data yet to chart a trend. Check back after llemmy has collected a few days of answers.', 'llemmy' ),
+					'trendDailyNote'       => __( 'llemmy refreshes on a daily schedule, not real time.', 'llemmy' ),
+					'funnelLanded'         => __( 'Landed', 'llemmy' ),
+					'funnelEngaged'        => __( 'Engaged', 'llemmy' ),
+					'funnelIntent'         => __( 'Intent', 'llemmy' ),
+					'funnelConverted'      => __( 'Converted', 'llemmy' ),
+					'funnelChannelAi'      => __( 'AI', 'llemmy' ),
+					'funnelChannelSuspected' => __( 'Suspected AI', 'llemmy' ),
+					'funnelChannelOrganic' => __( 'Organic', 'llemmy' ),
+					/* translators: %d: number of days */
+					'funnelEstimatedNote'  => __( 'Estimated over the last %d days from the on-site llemmy tag.', 'llemmy' ),
+
 					// Content Studio.
 					'opportunities'        => __( 'Content opportunities', 'llemmy' ),
 					'noOpportunities'      => __( 'No opportunities yet. Once llemmy has collected enough answers, gaps you can act on will appear here.', 'llemmy' ),
