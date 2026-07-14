@@ -427,6 +427,8 @@ class Llemmy_Plugin {
 					'paid'               => ! empty( $entitlements['paid'] ),
 					'canGenerate'        => ! empty( $entitlements['features']['generation'] ),
 					'canCampaigns'       => ! empty( $entitlements['features']['campaigns'] ),
+					'crawlerAnalytics'   => ! empty( $entitlements['features']['crawler_analytics'] ),
+					'freeBriefs'         => isset( $entitlements['features']['free_briefs'] ) ? (int) $entitlements['features']['free_briefs'] : 0,
 					'removeBadgeAllowed' => ! empty( $entitlements['features']['remove_badge_allowed'] ),
 				),
 				'i18n'       => array(
@@ -453,6 +455,19 @@ class Llemmy_Plugin {
 					'tagInjecting'         => __( 'llemmy is injecting the tag', 'llemmy' ),
 					'tagDisabled'          => __( 'Tag injection is off', 'llemmy' ),
 					'buyPlan'              => __( 'See plans', 'llemmy' ),
+					// Free-tier merchandising band.
+					'upsellTitle'          => __( 'Do more with a llemmy plan', 'llemmy' ),
+					'upsellIntro'          => __( 'Your free dashboard shows how AI answers see you. A plan turns that into action.', 'llemmy' ),
+					'upsellSampleLabel'    => __( 'Sample: campaign impact', 'llemmy' ),
+					'upsellCampaigns'      => __( 'Campaigns: prove your content moved visibility, share of voice and citation rate', 'llemmy' ),
+					'upsellCompetitors'    => __( 'Track more competitors and prompts, refreshed daily', 'llemmy' ),
+					'upsellBriefs'         => __( 'Unlimited content briefs and drafts in Content Studio', 'llemmy' ),
+					'upsellCrawlers'       => __( 'AI crawler history and trends, not just the last 7 days', 'llemmy' ),
+					/* translators: %d: number of free content briefs remaining */
+					'freeBriefsLeft'       => __( 'You have %d free content briefs left.', 'llemmy' ),
+					'citationRate'         => __( 'Citation rate', 'llemmy' ),
+					'baselineLabel'        => __( 'Baseline', 'llemmy' ),
+					'currentLabel'         => __( 'Current', 'llemmy' ),
 					'sessions'             => __( 'sessions', 'llemmy' ),
 					'events'               => __( 'events', 'llemmy' ),
 					'aiSessions'           => __( 'AI sessions', 'llemmy' ),

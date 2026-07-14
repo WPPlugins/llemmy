@@ -622,7 +622,7 @@ class Llemmy_Ajax {
 		$site_host                         = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
 		list( $citations, $citations_err ) = $api->stats_citations( 20, is_string( $site_host ) ? $site_host : '' );
 		if ( '' === $citations_err ) {
-			$out['citations'] = $citations;
+			$out['citations'] = $this->enrich_cited_pages_edit_links( $citations );
 		} else {
 			$out['errors']['citations'] = $citations_err;
 		}
@@ -646,6 +646,36 @@ class Llemmy_Ajax {
 		);
 
 		wp_send_json_success( $out );
+	}
+
+	/**
+	 * For each of the site's own pages that won AI citations, resolve the public
+	 * URL to a local post and attach its wp-admin edit link, so a cited page is
+	 * one click from the editor (see the content structure that won the citation).
+	 * Pages that don't map to a local post keep only their public URL.
+	 *
+	 * @param mixed $citations Decoded /stats/citations payload.
+	 * @return mixed Same payload with edit_url added to matching yourPages rows.
+	 */
+	private function enrich_cited_pages_edit_links( $citations ) {
+		if ( ! is_array( $citations ) || empty( $citations['yourPages'] ) || ! is_array( $citations['yourPages'] ) ) {
+			return $citations;
+		}
+		foreach ( $citations['yourPages'] as $i => $page ) {
+			if ( empty( $page['url'] ) ) {
+				continue;
+			}
+			// url_to_postid matches the absolute URL against home_url() (permalinks,
+			// pages, CPTs); returns 0 when it isn't a local post.
+			$post_id = url_to_postid( $page['url'] );
+			if ( $post_id && current_user_can( 'edit_post', $post_id ) ) {
+				$edit = get_edit_post_link( $post_id, 'raw' );
+				if ( $edit ) {
+					$citations['yourPages'][ $i ]['edit_url'] = $edit;
+				}
+			}
+		}
+		return $citations;
 	}
 
 	/*

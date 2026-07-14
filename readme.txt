@@ -4,7 +4,7 @@ Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.12.0
+Stable tag: 0.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,11 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 8. Settings: the AI crawler tracking and IndexNow toggles, with a test ping button and the log of recent pings.
 
 == Changelog ==
+
+= 0.13.0 =
+* Dashboard polish: the charts now have room to breathe. Fixed cramped and clipped chart labels, stopped the stretched axis text, and gave the "At a glance" tiles, the funnel and the crawler bands a clean, responsive layout that adapts to the wp-admin menu width. Metric numbers always render now, even when the tab loaded in the background.
+* Your cited pages link straight to their WordPress editor: from a page that won an AI citation, one click opens the post so you can see and edit the content structure behind it.
+* Free accounts now see, at the bottom of the dashboard, what a paid plan adds (campaign impact, more competitors and prompts, unlimited briefs, AI crawler history) plus how many free content briefs are left. Your own data is never hidden.
 
 = 0.12.0 =
 * Visibility over time: a new dashboard chart plots your AI visibility (and, when available, sentiment) day by day against your tracked competitors, over the last 30 days, hand-built inline SVG with no external requests. A note makes clear this is a daily refresh, not real time.

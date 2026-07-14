@@ -37,8 +37,14 @@
 		return !! ent.canCampaigns;
 	}
 
-	function pricingUrl() {
-		return L.pricingUrl || ( ( L.baseUrl || '' ) + '/pricing' );
+	function pricingUrl( surface ) {
+		var base = L.pricingUrl || ( ( L.baseUrl || '' ) + '/pricing' );
+		if ( ! surface ) {
+			return base;
+		}
+		// Attribute plugin-driven upgrade intent so it is measurable.
+		var sep = base.indexOf( '?' ) === -1 ? '?' : '&';
+		return base + sep + 'utm_source=wp-plugin&utm_medium=dashboard&utm_content=' + encodeURIComponent( surface );
 	}
 
 	// Build an "upgrade" nudge: an optional short message + a pricing link.
@@ -338,7 +344,13 @@
 			return;
 		}
 		var start = null;
+		var settled = false;
 		function step( ts ) {
+			// If the timer fallback already landed the final value (tab was
+			// backgrounded), don't let a late first frame flash it back to 0.
+			if ( settled ) {
+				return;
+			}
 			if ( null === start ) {
 				start = ts;
 			}
@@ -351,6 +363,10 @@
 				node.textContent = fmt( toNum ) + suffix;
 			}
 		}
+		// Timers still fire in a background tab where requestAnimationFrame is
+		// paused; this guarantees the final value lands (and the count-up isn't
+		// left stuck at 0) even if the animation never gets to run.
+		window.setTimeout( function () { settled = true; node.textContent = fmt( toNum ) + suffix; }, ms + 80 );
 		window.requestAnimationFrame( step );
 	}
 
@@ -737,9 +753,11 @@
 			return;
 		}
 
-		var width = 600;
-		var height = opts.height || 180;
-		var padX = 30, padRight = 8, padY = 12, padBottom = 18;
+		// Match the viewBox width to the rendered pixel width so text renders at
+		// scale ~1 (no preserveAspectRatio=none stretch that fattens the labels).
+		var width = Math.max( 260, Math.round( mount.clientWidth ) || 600 );
+		var height = opts.height || 200;
+		var padX = 38, padRight = 16, padY = 14, padBottom = 22;
 		var innerW = width - padX - padRight;
 		var innerH = height - padY - padBottom;
 		var n = Math.max.apply( null, series.map( function ( s ) { return s.points.length; } ) );
@@ -764,26 +782,39 @@
 			return padY + innerH - ( Math.max( 0, v ) / max ) * innerH;
 		}
 
-		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'none', 'class': 'llemmy-multiline-svg', 'aria-hidden': 'true' } );
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, 'class': 'llemmy-multiline-svg', 'aria-hidden': 'true' } );
 
-		// Gridlines at 0 / .5 / 1 * max, with a y-axis value label.
-		[ 0, 0.5, 1 ].forEach( function ( f ) {
+		// Faint gridlines at 0/.25/.5/.75/1 for readable separation; value labels
+		// only at 0/.5/1 so the axis stays uncluttered.
+		[ 0, 0.25, 0.5, 0.75, 1 ].forEach( function ( f ) {
 			var gy = yFn( max * f );
 			svg.appendChild( svgEl( 'line', { x1: padX, x2: width - padRight, y1: gy.toFixed( 1 ), y2: gy.toFixed( 1 ), 'class': 'llemmy-chart-baseline' } ) );
-			var label = svgEl( 'text', { x: padX - 6, y: ( gy + 3 ).toFixed( 1 ), 'text-anchor': 'end', 'class': 'llemmy-chart-tick' } );
-			setTextContent( label, Math.round( max * f ) + ( opts.unit || '' ) );
-			svg.appendChild( label );
+			if ( 0 === f || 0.5 === f || 1 === f ) {
+				var label = svgEl( 'text', { x: padX - 8, y: ( gy + 3 ).toFixed( 1 ), 'text-anchor': 'end', 'class': 'llemmy-chart-tick' } );
+				setTextContent( label, Math.round( max * f ) + ( opts.unit || '' ) );
+				svg.appendChild( label );
+			}
 		} );
 
 		// x-axis labels: first, middle, last (when provided).
 		var labels = opts.labels || [];
 		if ( labels.length ) {
-			[ 0, Math.floor( ( n - 1 ) / 2 ), n - 1 ].forEach( function ( i ) {
+			// Distinct tick positions only: a fresh account with 1-2 buckets would
+			// otherwise draw the same date 2-3 times at one x (a garbled smear).
+			var tickIdx = [ 0, Math.floor( ( n - 1 ) / 2 ), n - 1 ].filter( function ( v, k, a ) { return a.indexOf( v ) === k; } );
+			tickIdx.forEach( function ( i, k ) {
 				if ( ! labels[ i ] ) {
 					return;
 				}
 				var lx = xFn( i );
-				var lbl = svgEl( 'text', { x: lx.toFixed( 1 ), y: height - 4, 'text-anchor': 'middle', 'class': 'llemmy-chart-tick' } );
+				// Anchor the edge labels inward (start / end) so neither half falls
+				// outside the plot and gets clipped by the card (the '7/14/2C' bug);
+				// a lone label stays centered.
+				var anchor = 'middle';
+				if ( tickIdx.length > 1 ) {
+					anchor = 0 === k ? 'start' : ( k === tickIdx.length - 1 ? 'end' : 'middle' );
+				}
+				var lbl = svgEl( 'text', { x: lx.toFixed( 1 ), y: height - 5, 'text-anchor': anchor, 'class': 'llemmy-chart-tick' } );
 				setTextContent( lbl, labels[ i ] );
 				svg.appendChild( lbl );
 			} );
@@ -876,9 +907,9 @@
 			return;
 		}
 
-		var width = 600;
-		var height = opts.height || 180;
-		var padX = 28, padRight = 8, padY = 10, padBottom = 20;
+		var width = Math.max( 240, Math.round( mount.clientWidth ) || 600 );
+		var height = opts.height || 190;
+		var padX = 34, padRight = 14, padY = 12, padBottom = 22;
 		var innerW = width - padX - padRight;
 		var innerH = height - padY - padBottom;
 
@@ -903,7 +934,7 @@
 		var barGap = 3;
 		var barW = Math.max( 2, ( groupW * 0.6 - barGap * ( series.length - 1 ) ) / series.length );
 
-		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, preserveAspectRatio: 'none', 'class': 'llemmy-grouped-bars-svg', 'aria-hidden': 'true' } );
+		var svg = svgEl( 'svg', { viewBox: '0 0 ' + width + ' ' + height, 'class': 'llemmy-grouped-bars-svg', 'aria-hidden': 'true' } );
 
 		[ 0, 0.5, 1 ].forEach( function ( f ) {
 			var gy = yFn( max * f );
@@ -995,7 +1026,13 @@
 			var label;
 			var href = r.href || '';
 			if ( href && /^https?:\/\//i.test( href ) ) {
-				label = el( 'a', { 'class': 'llemmy-bar-row-label', href: href, target: '_blank', rel: 'noopener nofollow' }, r.label || '' );
+				// An internal link (e.g. a cited page's wp-admin editor) opens in a new
+				// tab so the dashboard is kept, and is not nofollow'd like an external URL.
+				var attrs = { 'class': 'llemmy-bar-row-label', href: href, target: '_blank', rel: r.internal ? 'noopener' : 'noopener nofollow' };
+				if ( r.title ) {
+					attrs.title = r.title;
+				}
+				label = el( 'a', attrs, r.label || '' );
 			} else {
 				label = el( 'span', { 'class': 'llemmy-bar-row-label' }, r.label || '' );
 			}
@@ -1401,7 +1438,17 @@
 		if ( yourPages.length ) {
 			barRows( pagesMount, yourPages.map( function ( row ) {
 				var url = String( row.url || '' );
-				return { label: url, value: row.citations || 0, color: 'var(--llemmy-chart-1)', href: url };
+				var editUrl = String( row.edit_url || '' );
+				// Link a cited page to its wp-admin editor when it maps to a local post,
+				// so the user can inspect/edit the structure that won the citation.
+				return {
+					label: url,
+					value: row.citations || 0,
+					color: 'var(--llemmy-chart-1)',
+					href: editUrl || url,
+					internal: !! editUrl,
+					title: editUrl ? t( 'editInWp' ) : ''
+				};
 			} ), { format: citationFormat } );
 		} else {
 			pagesMount.appendChild( el( 'p', { 'class': 'llemmy-empty-line' }, ownDomain ? t( 'noOwnPagesCited' ) : t( 'setDomainForPages' ) ) );
@@ -1518,7 +1565,9 @@
 			'Organic': t( 'funnelChannelOrganic' )
 		};
 
-		var grid = el( 'div', { 'class': 'llemmy-funnel-grid' } );
+		// Size the grid to the channels that actually have traffic (1-3) so a
+		// single-channel site fills the row instead of leaving dead columns.
+		var grid = el( 'div', { 'class': 'llemmy-funnel-grid llemmy-funnel-grid--' + Math.min( 3, withData.length ) } );
 		withData.forEach( function ( c ) {
 			var col = el( 'div', { 'class': 'llemmy-funnel-col' } );
 			col.appendChild( el( 'h4', { 'class': 'llemmy-subhead' }, channelLabel[ c.channel ] || c.channel || '' ) );
@@ -1548,7 +1597,7 @@
 		if ( ! metric || metric.value === null || metric.value === undefined || 0 === metric.n ) {
 			kpi.valueEl.classList.add( 'is-empty' );
 			kpi.valueEl.textContent = t( 'notEnoughData' );
-			gauge( kpi.chartMount, null, { size: 88, thickness: 9, hideValue: true, color: color } );
+			gauge( kpi.chartMount, null, { size: 64, thickness: 7, hideValue: true, color: color } );
 			return;
 		}
 		countUp( kpi.valueEl, metric.value, { suffix: '%', decimals: 1 } );
@@ -1557,7 +1606,7 @@
 			parts.push( t( 'ciLabel' ) + ' ' + pct( metric.ciLow ) + '-' + pct( metric.ciHigh ) + '%' );
 		}
 		kpi.metaEl.textContent = '(' + parts.join( ', ' ) + ')';
-		gauge( kpi.chartMount, metric.value, { size: 88, thickness: 9, hideValue: true, color: color } );
+		gauge( kpi.chartMount, metric.value, { size: 64, thickness: 7, hideValue: true, color: color } );
 	}
 
 	// Band A: the hero KPI strip. AI readiness is local (always available,
@@ -1588,7 +1637,7 @@
 		} else {
 			countUp( kpi1.valueEl, readiness, {} );
 			kpi1.metaEl.textContent = '/100';
-			gauge( kpi1.chartMount, readiness, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-1)' } );
+			gauge( kpi1.chartMount, readiness, { size: 64, thickness: 7, hideValue: true, color: 'var(--llemmy-chart-1)' } );
 		}
 
 		// 2. GEO score.
@@ -1598,11 +1647,11 @@
 		if ( geoScore === null || geoScore === undefined ) {
 			kpi2.valueEl.classList.add( 'is-empty' );
 			kpi2.valueEl.textContent = t( 'notEnoughData' );
-			gauge( kpi2.chartMount, null, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-2)' } );
+			gauge( kpi2.chartMount, null, { size: 64, thickness: 7, hideValue: true, color: 'var(--llemmy-chart-2)' } );
 		} else {
 			countUp( kpi2.valueEl, geoScore, {} );
 			kpi2.metaEl.textContent = '/100';
-			gauge( kpi2.chartMount, geoScore, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-2)' } );
+			gauge( kpi2.chartMount, geoScore, { size: 64, thickness: 7, hideValue: true, color: 'var(--llemmy-chart-2)' } );
 		}
 
 		// 3. AI visibility (proportion, n + CI).
@@ -1636,11 +1685,11 @@
 		if ( ! sentiment || sentiment.value === null || sentiment.value === undefined || 0 === sentiment.n ) {
 			kpi6.valueEl.classList.add( 'is-empty' );
 			kpi6.valueEl.textContent = t( 'notEnoughData' );
-			gauge( kpi6.chartMount, null, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-5)' } );
+			gauge( kpi6.chartMount, null, { size: 64, thickness: 7, hideValue: true, color: 'var(--llemmy-chart-5)' } );
 		} else {
 			countUp( kpi6.valueEl, sentiment.value, { decimals: 1 } );
 			kpi6.metaEl.textContent = '(' + t( 'meanOf' ) + ' ' + num( sentiment.n ) + ')';
-			gauge( kpi6.chartMount, sentiment.value, { size: 88, thickness: 9, hideValue: true, color: 'var(--llemmy-chart-5)' } );
+			gauge( kpi6.chartMount, sentiment.value, { size: 64, thickness: 7, hideValue: true, color: 'var(--llemmy-chart-5)' } );
 		}
 	}
 
@@ -1708,6 +1757,65 @@
 		} );
 	}
 
+	// Free-tier merchandising: a locked-but-previewed "what a plan unlocks" card
+	// at the bottom of the dashboard. Never shown to paid accounts, and it never
+	// hides the free user's own data above — it only advertises the added depth.
+	function renderUpsell() {
+		var node = $( '#llemmy-upsell' );
+		if ( ! node ) {
+			return;
+		}
+		// Only advertise the paid depth to connected free accounts: a paid account
+		// already has it, and an unconnected one should connect (free) first.
+		if ( ent.paid || ! L.connected ) {
+			node.hidden = true;
+			return;
+		}
+
+		clear( node );
+		node.hidden = false;
+		node.appendChild( el( 'h2', null, t( 'upsellTitle' ) ) );
+		node.appendChild( el( 'p', { 'class': 'description llemmy-upsell-intro' }, t( 'upsellIntro' ) ) );
+
+		var grid = el( 'div', { 'class': 'llemmy-upsell-grid' } );
+
+		// Left: a clearly-labelled SAMPLE of the paid campaign-impact chart.
+		var preview = el( 'div', { 'class': 'llemmy-upsell-preview' } );
+		preview.appendChild( el( 'div', { 'class': 'llemmy-subhead' }, t( 'upsellSampleLabel' ) ) );
+		var barsMount = el( 'div', { 'class': 'llemmy-grouped-bars-mount' } );
+		preview.appendChild( barsMount );
+		grid.appendChild( preview );
+
+		// Right: what a plan adds + a single attributed CTA.
+		var copy = el( 'div', { 'class': 'llemmy-upsell-copy' } );
+		var list = el( 'ul', { 'class': 'llemmy-upsell-list' } );
+		[ t( 'upsellCampaigns' ), t( 'upsellCompetitors' ), t( 'upsellBriefs' ), t( 'upsellCrawlers' ) ].forEach( function ( item ) {
+			list.appendChild( el( 'li', null, item ) );
+		} );
+		copy.appendChild( list );
+		if ( ent.freeBriefs > 0 ) {
+			copy.appendChild( el( 'p', { 'class': 'llemmy-upsell-briefs' }, t( 'freeBriefsLeft' ).replace( '%d', String( ent.freeBriefs ) ) ) );
+		}
+		copy.appendChild( el( 'a', { 'class': 'button button-primary', href: pricingUrl( 'dashboard-upsell' ), target: '_blank', rel: 'noopener' }, t( 'buyPlan' ) ) );
+		grid.appendChild( copy );
+
+		node.appendChild( grid );
+
+		// Draw after the mount is in the DOM so groupedBars can measure its width.
+		groupedBars( barsMount, [
+			{ label: t( 'visibility' ), values: [ 41, 58 ], delta: '+17' },
+			{ label: t( 'shareOfVoice' ), values: [ 24, 33 ], delta: '+9' },
+			{ label: t( 'citationRate', 'Citation rate' ), values: [ 12, 21 ], delta: '+9' }
+		], {
+			series: [
+				{ name: t( 'baselineLabel', 'Baseline' ), color: 'var(--llemmy-chart-5)' },
+				{ name: t( 'currentLabel', 'Current' ), color: 'var(--llemmy-chart-1)' }
+			],
+			max: 100,
+			unit: '%'
+		} );
+	}
+
 	function initDashboard() {
 		if ( ! $( '#llemmy-snapshot' ) ) {
 			return; // not the dashboard page.
@@ -1763,6 +1871,9 @@
 		if ( $( '#llemmy-funnel' ) ) {
 			loadFunnel();
 		}
+
+		// Merchandising band (synchronous, from the localized entitlements).
+		renderUpsell();
 	}
 
 	/* ------------------------------------------------------------------ */

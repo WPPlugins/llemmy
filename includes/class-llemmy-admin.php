@@ -223,6 +223,10 @@ class Llemmy_Admin {
 				<?php Llemmy_Readiness::render_panel(); ?>
 			</div>
 
+			<!-- Merchandising: what a paid plan unlocks. admin.js fills + shows this
+			     only for connected free accounts (hidden for paid). -->
+			<div class="llemmy-card llemmy-upsell-card" id="llemmy-upsell" hidden></div>
+
 			<?php $managed_by = Llemmy_Settings::get_managed_by(); ?>
 			<?php if ( '' !== $managed_by ) : ?>
 				<p class="llemmy-footnote llemmy-managed-by">

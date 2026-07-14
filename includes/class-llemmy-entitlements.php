@@ -68,6 +68,9 @@ class Llemmy_Entitlements {
 				'analytics'            => true,
 				'generation'           => false,
 				'campaigns'            => false,
+				// Free content-brief allowance remaining (the "taste"): 0..N on
+				// free, -1 = unlimited on paid. Surfaced so the UI can show it.
+				'free_briefs'          => 0,
 				// Crawler analytics DEPTH (history, trend, cloud sync) is an
 				// Enterprise feature; the local 7-day teaser is always free.
 				'crawler_analytics'    => false,
@@ -106,6 +109,7 @@ class Llemmy_Entitlements {
 		$out['features']['generation']        = ! empty( $features['generation'] );
 		$out['features']['campaigns']         = ! empty( $features['campaigns'] );
 		$out['features']['crawler_analytics'] = ! empty( $features['crawler_analytics'] );
+		$out['features']['free_briefs']       = isset( $features['free_briefs'] ) ? (int) $features['free_briefs'] : 0;
 		// The badge is optional on every plan; only an explicit true from the
 		// server marks it required (no current server sends that).
 		$out['features']['badge_required']       = ! empty( $features['badge_required'] );
