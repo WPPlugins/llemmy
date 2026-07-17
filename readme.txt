@@ -4,7 +4,7 @@ Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.13.0
+Stable tag: 0.13.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -156,14 +156,17 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 
 1. The GEO dashboard in wp-admin: AI readiness and GEO score, plus visibility, share of voice and sentiment, each with its sample size and a 95% confidence interval, alongside the AI-sessions trend and your traffic split by AI engine.
 2. The dashboard continued: your visibility over time against competitors, and the AI referral funnel from landed to converted, split into AI, suspected-AI and organic traffic.
-3. Content Studio: your AI visibility gaps as actionable opportunities, each one a click away from a brief and a WordPress draft.
-4. Campaigns: baseline versus current visibility, share of voice, sentiment and citation rate, with confidence intervals, and the content this site shipped against the campaign.
+3. Content Studio: the questions AI is asked where you are not yet cited, each with its citation rate, sample size and 95% confidence interval, one click from a brief and a WordPress draft.
+4. Campaigns: the impact of the content you shipped, as baseline versus current bars for visibility, share of voice, sentiment and citation rate, with the lift per metric and confidence intervals on every figure.
 5. Settings: connect with an API key, pick a project, and control the AI-traffic tag and footer badge.
 6. The in-editor content brief, generated for the post you are writing.
 7. The AI Crawlers screen: AI bot hits for the last 7 days, split into training and retrieval, with verified hits, top bots, top crawled paths and bot 404s. Bots only, no visitor data.
 8. Settings: the AI crawler tracking and IndexNow toggles, with a test ping button and the log of recent pings.
 
 == Changelog ==
+
+= 0.13.1 =
+* Refreshed the directory screenshots: Content Studio, Campaigns, Settings and the in-editor brief are now shown in a fully connected state with realistic demo data, including the campaign impact chart and a generated content brief. Captions updated to match. No functional changes.
 
 = 0.13.0 =
 * Dashboard polish: the charts now have room to breathe. Fixed cramped and clipped chart labels, stopped the stretched axis text, and gave the "At a glance" tiles, the funnel and the crawler bands a clean, responsive layout that adapts to the wp-admin menu width. Metric numbers always render now, even when the tab loaded in the background.
