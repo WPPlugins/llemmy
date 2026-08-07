@@ -4,7 +4,7 @@ Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.13.1
+Stable tag: 0.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,12 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 
 == Changelog ==
 
+= 0.15.0 =
+* Setup is simpler. The API key is now the first thing you see on the settings screen. The "llemmy base URL" field has moved into an "Advanced" section, collapsed by default, because it only applies if you run your own llemmy instance. If you already self-host, the section opens automatically so your setting is still in plain sight.
+
+= 0.14.0 =
+* New "Your AI citation gap" card in Content Studio: the topics and keywords where you rank in Google, or where a rival wins the AI citation, but AI answers do not cite you yet. Each row is a winnable citation with a one-click path to create the content that earns it. When Search Console is connected in llemmy, it also shows your Google rank alongside each gap. AI visibility figures carry their sample size and 95% confidence interval.
+
 = 0.13.1 =
 * Refreshed the directory screenshots: Content Studio, Campaigns, Settings and the in-editor brief are now shown in a fully connected state with realistic demo data, including the campaign impact chart and a generated content brief. Captions updated to match. No functional changes.
 
@@ -256,6 +262,9 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 * In-editor content brief generation on posts and pages, display and copy only.
 
 == Upgrade Notice ==
+
+= 0.15.0 =
+Setup is simpler: the API key comes first and the self-hosting URL field moves into Advanced. Nothing to reconfigure.
 
 = 0.11.0 =
 Redesigned dashboard with animated gauges, a flagship AI-sessions trend chart and an engine breakdown donut, plus a new local AI-crawlers summary card. Purely visual: no new data collection, no new external requests.

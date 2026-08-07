@@ -380,6 +380,17 @@ class Llemmy_Api {
 	}
 
 	/**
+	 * The AI citation gap: keywords where you rank in Google (or where rivals win the AI citation) but
+	 * AI answers do not cite you. The single most persuasive artifact for showing a webmaster what to
+	 * fix. GET /api/v2/citation-gap
+	 *
+	 * @return array array( $data, $error )
+	 */
+	public function citation_gap() {
+		return $this->get( '/api/v2/citation-gap' );
+	}
+
+	/**
 	 * GET /api/v2/campaigns
 	 *
 	 * @return array array( $data, $error )

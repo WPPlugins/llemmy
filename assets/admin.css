@@ -1717,3 +1717,30 @@ a.llemmy-bar-row-label:hover {
 		transition: none;
 	}
 }
+
+/* Advanced disclosure (self-hosted base URL).
+   Self-hosting is a niche path, so it sits behind a summary rather than in
+   front of the API key, where it used to be the first thing every installer
+   saw. Styled quietly on purpose: discoverable, never inviting. */
+.llemmy-advanced {
+	margin: 8px 0 4px;
+	border-top: 1px solid #e2e4e7;
+	padding-top: 10px;
+}
+.llemmy-advanced > summary {
+	cursor: pointer;
+	color: #646970;
+	font-size: 12px;
+	list-style: none;
+}
+.llemmy-advanced > summary::-webkit-details-marker { display: none; }
+.llemmy-advanced > summary::before {
+	content: "\25B8";
+	display: inline-block;
+	margin-right: 6px;
+	transition: transform 0.15s ease;
+}
+.llemmy-advanced[open] > summary::before { transform: rotate(90deg); }
+.llemmy-advanced > summary:hover,
+.llemmy-advanced > summary:focus-visible { color: #2271b1; }
+.llemmy-advanced .form-table { margin-top: 4px; }

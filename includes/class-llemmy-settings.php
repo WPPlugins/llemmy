@@ -568,23 +568,6 @@ class Llemmy_Settings {
 					<tbody>
 						<tr>
 							<th scope="row">
-								<label for="llemmy-base-url"><?php echo esc_html__( 'llemmy base URL', 'llemmy' ); ?></label>
-							</th>
-							<td>
-								<input
-									type="url"
-									id="llemmy-base-url"
-									class="regular-text"
-									value="<?php echo esc_attr( $base_url ); ?>"
-									placeholder="https://llemmy.com"
-								/>
-								<p class="description">
-									<?php echo esc_html__( 'Leave as https://llemmy.com unless you self-host llemmy.', 'llemmy' ); ?>
-								</p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row">
 								<label for="llemmy-api-key"><?php echo esc_html__( 'API key', 'llemmy' ); ?></label>
 							</th>
 							<td>
@@ -722,6 +705,46 @@ class Llemmy_Settings {
 						</tr>
 					</tbody>
 				</table>
+				<?php
+				/*
+				 * Self-hosting lives behind a disclosure, not in front of the API key.
+				 *
+				 * "llemmy base URL" used to be the FIRST field on this screen. Self-hosting is a
+				 * niche path, so the first thing nearly every installer saw was a question that
+				 * does not apply to them, phrased as if it might. It also implies a decision where
+				 * there is none: the default is correct for everyone using llemmy.com.
+				 *
+				 * The field still works, and a self-hoster who needs it will open "Advanced".
+				 * Collapsed by default UNLESS the stored value is already non-default, so an
+				 * existing self-hosted install still sees its own setting without hunting.
+				 */
+				$is_self_hosted = ( untrailingslashit( $base_url ) !== untrailingslashit( self::DEFAULT_BASE_URL ) );
+				?>
+				<details class="llemmy-advanced"<?php echo $is_self_hosted ? ' open' : ''; ?>>
+					<summary><?php echo esc_html__( 'Advanced (self-hosted llemmy)', 'llemmy' ); ?></summary>
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr>
+								<th scope="row">
+									<label for="llemmy-base-url"><?php echo esc_html__( 'llemmy base URL', 'llemmy' ); ?></label>
+								</th>
+								<td>
+									<input
+										type="url"
+										id="llemmy-base-url"
+										class="regular-text"
+										value="<?php echo esc_attr( $base_url ); ?>"
+										placeholder="https://llemmy.com"
+									/>
+									<p class="description">
+										<?php echo esc_html__( 'Only change this if you run your own llemmy instance. Everyone else should leave it alone.', 'llemmy' ); ?>
+									</p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</details>
+
 
 				<p class="submit">
 					<button type="button" class="button button-primary" id="llemmy-save-connection">

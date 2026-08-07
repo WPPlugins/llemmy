@@ -93,6 +93,8 @@ class Llemmy_Content_Studio {
 						<span class="llemmy-loading"><?php echo esc_html__( 'Loading...', 'llemmy' ); ?></span>
 					</div>
 				</div>
+
+				<?php self::render_citation_gap(); ?>
 			<?php endif; ?>
 
 			<?php self::render_freshness(); ?>
@@ -205,6 +207,89 @@ class Llemmy_Content_Studio {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The AI citation gap card: where you rank in Google (or where rivals win the AI citation) but AI
+	 * does not cite you. Server-rendered from GET /api/v2/citation-gap. Viewing the gap is free; the
+	 * "Generate the content" fix is what the app gates as paid. Degrades quietly on any API error.
+	 */
+	private static function render_citation_gap() {
+		$api                  = new Llemmy_Api();
+		list( $data, $error ) = $api->citation_gap();
+		if ( $error || ! is_array( $data ) || empty( $data['gap'] ) ) {
+			return; // Nothing to show yet: no data, not connected deeply, or a transient error.
+		}
+		$rows          = array_slice( $data['gap'], 0, 10 );
+		$gsc_connected = ! empty( $data['gsc_connected'] );
+		$studio_url    = Llemmy_Settings::get_base_url() . '/app/studio';
+		?>
+		<div class="llemmy-card" id="llemmy-citation-gap">
+			<h2><?php echo esc_html__( 'Your AI citation gap', 'llemmy' ); ?></h2>
+			<p class="description">
+				<?php
+				if ( $gsc_connected ) {
+					echo esc_html__( 'Keywords you rank for in Google where AI answers do not cite you yet. Being ranked is not the same as being recommended. Each row is a winnable citation.', 'llemmy' );
+				} else {
+					echo esc_html__( 'Topics where AI answers cite a competitor but not you yet. Each row is a winnable citation. Connect Search Console in llemmy to also see the Google keywords you rank for but AI ignores.', 'llemmy' );
+				}
+				?>
+			</p>
+			<table class="widefat striped llemmy-gap-table">
+				<thead>
+					<tr>
+						<th scope="col"><?php echo esc_html__( 'Topic / keyword', 'llemmy' ); ?></th>
+						<?php if ( $gsc_connected ) : ?>
+							<th scope="col"><?php echo esc_html__( 'Your Google rank', 'llemmy' ); ?></th>
+						<?php endif; ?>
+						<th scope="col"><?php echo esc_html__( 'AI cites you?', 'llemmy' ); ?></th>
+						<th scope="col"><?php echo esc_html__( 'Next step', 'llemmy' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $rows as $row ) : ?>
+						<?php
+						$keyword    = isset( $row['keyword'] ) ? (string) $row['keyword'] : '';
+						$cited      = ! empty( $row['cited_by_ai'] );
+						$comp_cited = ! empty( $row['competitor_cited'] );
+						$pos        = isset( $row['google_position'] ) && null !== $row['google_position'] ? (float) $row['google_position'] : null;
+						$action     = isset( $row['action'] ) ? (string) $row['action'] : __( 'Create content to get cited', 'llemmy' );
+						if ( '' === $keyword ) {
+							continue;
+						}
+						?>
+						<tr>
+							<td>
+								<strong><?php echo esc_html( $keyword ); ?></strong>
+								<?php if ( ! empty( $row['insight'] ) ) : ?>
+									<span class="llemmy-gap-insight description"><?php echo esc_html( (string) $row['insight'] ); ?></span>
+								<?php endif; ?>
+							</td>
+							<?php if ( $gsc_connected ) : ?>
+								<td class="llemmy-gap-rank">
+									<?php echo null !== $pos ? esc_html( '#' . number_format_i18n( $pos, ( $pos < 10 ) ? 1 : 0 ) ) : esc_html( '—' ); ?>
+								</td>
+							<?php endif; ?>
+							<td>
+								<?php if ( $cited ) : ?>
+									<span class="llemmy-gap-yes"><?php echo esc_html__( 'Yes', 'llemmy' ); ?></span>
+								<?php elseif ( $comp_cited ) : ?>
+									<span class="llemmy-gap-no"><?php echo esc_html__( 'No - a rival is', 'llemmy' ); ?></span>
+								<?php else : ?>
+									<span class="llemmy-gap-no"><?php echo esc_html__( 'Not yet', 'llemmy' ); ?></span>
+								<?php endif; ?>
+							</td>
+							<td>
+								<a class="button button-small" href="<?php echo esc_url( $studio_url ); ?>" target="_blank" rel="noopener">
+									<?php echo esc_html( $action ); ?>
+								</a>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<?php
+	}
+
 	private static function render_freshness() {
 		$items                       = self::freshness_items( 50 );
 		list( $total, $stale_count ) = self::freshness_totals();
