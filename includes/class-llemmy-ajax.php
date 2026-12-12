@@ -206,6 +206,9 @@ class Llemmy_Ajax {
 		if ( '' === $base_url ) {
 			$base_url = Llemmy_Settings::DEFAULT_BASE_URL;
 		}
+		if ( ! Llemmy_Settings::is_allowed_base_url( $base_url ) ) {
+			wp_send_json_error( array( 'message' => __( 'The llemmy server address must start with https://.', 'llemmy' ) ) );
+		}
 
 		// If no key was posted, fall back to the stored one.
 		$api_key = $this->post_text( 'api_key' );
@@ -260,6 +263,9 @@ class Llemmy_Ajax {
 		$base_url = untrailingslashit( $base_url );
 		if ( '' === $base_url ) {
 			$base_url = Llemmy_Settings::DEFAULT_BASE_URL;
+		}
+		if ( ! Llemmy_Settings::is_allowed_base_url( $base_url ) ) {
+			wp_send_json_error( array( 'message' => __( 'The llemmy server address must start with https://.', 'llemmy' ) ) );
 		}
 
 		$project_id  = $this->post_text( 'project_id' );
@@ -1188,7 +1194,9 @@ class Llemmy_Ajax {
 	 * @return void
 	 */
 	public function create_campaign() {
-		$this->guard( 'edit_posts' );
+		// Campaigns are created in the connected llemmy account, so this needs
+		// more than draft-writing rights. Filterable for sites that want it wider.
+		$this->guard( (string) apply_filters( 'llemmy_campaign_capability', 'publish_posts' ) );
 
 		$name = $this->post_text( 'name' );
 		$desc = $this->post_textarea( 'description' );

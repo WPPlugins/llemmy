@@ -156,6 +156,7 @@ class Llemmy_Plugin {
 
 		// Admin assets.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_panel' ) );
 
 		// Front-end tag injection + admin notice.
 		$this->tag->register();
@@ -375,6 +376,40 @@ class Llemmy_Plugin {
 		);
 		array_unshift( $links, $settings );
 		return $links;
+	}
+
+	/**
+	 * Enqueue the block-editor "AI readability" panel. It analyzes the post in
+	 * the browser, makes no requests and needs no llemmy account. Only for the
+	 * post types the content tools support.
+	 *
+	 * @return void
+	 */
+	public function enqueue_editor_panel() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! in_array( $screen->post_type, array( 'post', 'page' ), true ) ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'llemmy-editor',
+			LLEMMY_PLUGIN_URL . 'assets/editor.js',
+			array( 'wp-plugins', 'wp-element', 'wp-data', 'wp-i18n', 'wp-editor', 'wp-edit-post' ),
+			LLEMMY_VERSION,
+			true
+		);
+		wp_set_script_translations( 'llemmy-editor', 'llemmy' );
+		wp_localize_script(
+			'llemmy-editor',
+			'LlemmyEditor',
+			array(
+				'connected'    => ( Llemmy_Settings::has_api_key() && '' !== Llemmy_Settings::get_project_id() ),
+				'dashboardUrl' => esc_url_raw( admin_url( 'admin.php?page=' . self::MENU_DASHBOARD ) ),
+			)
+		);
 	}
 
 	/**

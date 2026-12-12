@@ -2,9 +2,9 @@
 Contributors: llemmy
 Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.15.0
+Stable tag: 0.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,8 +162,15 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 6. The in-editor content brief, generated for the post you are writing.
 7. The AI Crawlers screen: AI bot hits for the last 7 days, split into training and retrieval, with verified hits, top bots, top crawled paths and bot 404s. Bots only, no visitor data.
 8. Settings: the AI crawler tracking and IndexNow toggles, with a test ping button and the log of recent pings.
+9. The AI readability panel in the block editor: a live score and checklist for the post you are writing, no account needed.
 
 == Changelog ==
+
+= 0.16.0 =
+* New: an "AI readability" panel in the block editor. As you write a post or page, it scores how easy the content is for an AI engine to read and quote, and lists what would help: a direct answer up front, clear sections, a heading phrased as a question, a list or table, a link to a source, described images and a recent update. It runs entirely in your browser, sends nothing anywhere and needs no llemmy account.
+* The first-run dashboard now shows what the one-click fixes are worth ("2 one-click fixes take this site from 55 to 75"), colours the score ring by grade and makes the fix buttons stand out.
+* Hardening: llms.txt no longer lists password-protected posts or pages. The llemmy server address must use HTTPS (plain HTTP stays available for local development). AI crawler tracking now limits how many new rows a single day can add. Creating a campaign now needs permission to publish posts. Uninstall cleans up every site on large networks.
+* Tested with WordPress 7.2.
 
 = 0.15.0 =
 * Setup is simpler. The API key is now the first thing you see on the settings screen. The "llemmy base URL" field has moved into an "Advanced" section, collapsed by default, because it only applies if you run your own llemmy instance. If you already self-host, the section opens automatically so your setting is still in plain sight.
@@ -262,6 +269,9 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 * In-editor content brief generation on posts and pages, display and copy only.
 
 == Upgrade Notice ==
+
+= 0.16.0 =
+Adds a live AI readability panel in the block editor and several hardening fixes. Recommended for all sites.
 
 = 0.15.0 =
 Setup is simpler: the API key comes first and the self-hosting URL field moves into Advanced. Nothing to reconfigure.

@@ -82,7 +82,12 @@ foreach ( $llemmy_meta_keys as $llemmy_meta_key ) {
 
 // Multisite: also clean up per-site options if the plugin ran network-wide.
 if ( is_multisite() ) {
-	$llemmy_sites = get_sites( array( 'fields' => 'ids' ) );
+	$llemmy_sites = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
 	foreach ( (array) $llemmy_sites as $llemmy_blog_id ) {
 		switch_to_blog( (int) $llemmy_blog_id );
 		foreach ( $llemmy_options as $llemmy_option ) {

@@ -433,6 +433,18 @@ class Llemmy_Crawlers {
 		$path   = self::normalize_path( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalized + truncated in normalize_path().
 		$status = is_404() ? 404 : 200;
 
+		// Growth guards. A request can claim any bot user agent, and only
+		// misses can carry an endless supply of new paths. So the first
+		// misses of the day keep their path (useful for fixing broken links),
+		// the rest share one row per bot, and recording stops for the day
+		// once the overall budget is spent.
+		if ( 404 === $status && ! self::within_daily_budget( 'nf', self::DAILY_NOT_FOUND_PATHS, 1 ) ) {
+			$path = self::NOT_FOUND_PATH;
+		}
+		if ( ! self::within_daily_budget( 'all', (int) apply_filters( 'llemmy_crawler_daily_hit_budget', self::DAILY_HIT_BUDGET ), 25 ) ) {
+			return;
+		}
+
 		// Verification: the remote address is compared in memory against the
 		// bot family's published ranges and then discarded. It is never stored.
 		$verified = 0;
@@ -444,6 +456,52 @@ class Llemmy_Crawlers {
 		}
 
 		self::bump( gmdate( 'Y-m-d' ), $match['bot'], $match['kind'], $path, $status, $verified );
+	}
+
+	/**
+	 * Path bucket that all 404 hits are stored under.
+	 *
+	 * @var string
+	 */
+	const NOT_FOUND_PATH = '(not found)';
+
+	/**
+	 * Maximum recorded hits per UTC day. Beyond this the day is simply
+	 * reported as a floor, which the screen already says the counts are.
+	 *
+	 * @var int
+	 */
+	const DAILY_HIT_BUDGET = 20000;
+
+	/**
+	 * Distinct-path budget for 404 hits per UTC day.
+	 *
+	 * @var int
+	 */
+	const DAILY_NOT_FOUND_PATHS = 500;
+
+	/**
+	 * Count this hit against one of today's budgets. Returns false once it
+	 * is spent. The counter is written every $step hits (approximately) so a
+	 * busy site does not write an option on every bot request.
+	 *
+	 * @param string $name  Budget name.
+	 * @param int    $limit Maximum hits per UTC day.
+	 * @param int    $step  Write the counter once per this many hits.
+	 * @return bool
+	 */
+	private static function within_daily_budget( $name, $limit, $step ) {
+		$key   = 'llemmy_crawler_' . $name . '_' . gmdate( 'Ymd' );
+		$count = (int) get_transient( $key );
+		if ( $count >= $limit ) {
+			return false;
+		}
+		if ( 0 === $count ) {
+			set_transient( $key, 1, DAY_IN_SECONDS );
+		} elseif ( $step <= 1 || 0 === wp_rand( 0, $step - 1 ) ) {
+			set_transient( $key, $count + $step, DAY_IN_SECONDS );
+		}
+		return true;
 	}
 
 	/**

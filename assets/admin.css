@@ -1744,3 +1744,124 @@ a.llemmy-bar-row-label:hover {
 .llemmy-advanced > summary:hover,
 .llemmy-advanced > summary:focus-visible { color: #2271b1; }
 .llemmy-advanced .form-table { margin-top: 4px; }
+
+/* ------------------------------------------------------------------ */
+/*  Block-editor "AI readability" panel (assets/editor.js)             */
+/* ------------------------------------------------------------------ */
+.llemmy-ed-top {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.llemmy-ed-ring {
+	position: relative;
+	width: 68px;
+	height: 68px;
+	flex: 0 0 68px;
+}
+
+.llemmy-ed-ring-num {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.llemmy-ed-headline {
+	margin: 0;
+	font-weight: 600;
+}
+
+.llemmy-ed-checks {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.llemmy-ed-check {
+	display: flex;
+	gap: 8px;
+	padding: 8px 0;
+	border-top: 1px solid #f0f0f0;
+	margin: 0;
+}
+
+.llemmy-ed-dot {
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	margin-top: 1px;
+	font-size: 12px;
+	line-height: 18px;
+	text-align: center;
+	color: #fff;
+	background: #f0b429;
+}
+
+.llemmy-ed-check.is-ok .llemmy-ed-dot {
+	background: #1f9d55;
+}
+
+.llemmy-ed-body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.llemmy-ed-detail,
+.llemmy-ed-note {
+	color: #646970;
+	font-size: 12px;
+}
+
+.llemmy-ed-check.is-ok .llemmy-ed-detail {
+	color: #757575;
+}
+
+.llemmy-ed-cta a {
+	font-weight: 600;
+}
+
+/* Readiness: score-coloured ring and the quick-wins callout (0.16.0). */
+.llemmy-readiness.is-good .llemmy-ring-fill {
+	stroke: #1f9d55;
+}
+
+.llemmy-readiness.is-low .llemmy-ring-fill {
+	stroke: #d9534f;
+}
+
+.llemmy-quickwins {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 6px 0 14px;
+	padding: 12px 16px;
+	border-radius: 10px;
+	background: linear-gradient(90deg, #fff6d6, #eaf7ee);
+	border: 1px solid #f0dc8c;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.llemmy-quickwins.is-done {
+	background: #eaf7ee;
+	border-color: #b9e2c5;
+}
+
+.llemmy-quickwins-badge {
+	flex: none;
+	min-width: 44px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #1f9d55;
+	color: #fff;
+	font-size: 14px;
+	text-align: center;
+}

@@ -235,7 +235,7 @@ class Llemmy_AIReady {
 			);
 
 		// wp_json_encode escapes forward slashes, so "</script>" cannot occur.
-		echo '<script type="application/ld+json" id="llemmy-jsonld">' . wp_json_encode( $data ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode() produces safe JSON; HTML-escaping would corrupt the JSON-LD.
+		echo '<script type="application/ld+json" id="llemmy-jsonld">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode() produces safe JSON; HTML-escaping would corrupt the JSON-LD.
 	}
 
 	/**
@@ -387,6 +387,7 @@ class Llemmy_AIReady {
 		}
 
 		header( 'Content-Type: text/plain; charset=' . get_option( 'blog_charset' ) );
+		header( 'X-Content-Type-Options: nosniff' );
 		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- text/plain markdown; every field is sanitized in build_llms_body(), and HTML-escaping plain text would corrupt it.
 		exit;
 	}
@@ -424,8 +425,9 @@ class Llemmy_AIReady {
 		$front_id = (int) get_option( 'page_on_front' );
 		$pages    = get_posts(
 			array(
-				'post_type'   => 'page',
-				'post_status' => 'publish',
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'has_password' => false,
 				'numberposts' => 11,
 				'orderby'     => 'menu_order title',
 				'order'       => 'ASC',
@@ -452,9 +454,10 @@ class Llemmy_AIReady {
 		// Recent posts, newest first.
 		$posts = get_posts(
 			array(
-				'post_type'   => 'post',
-				'post_status' => 'publish',
-				'numberposts' => 20,
+				'post_type'    => 'post',
+				'post_status'  => 'publish',
+				'has_password' => false,
+				'numberposts'  => 20,
 			)
 		);
 		if ( ! empty( $posts ) ) {

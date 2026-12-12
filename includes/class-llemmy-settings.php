@@ -117,6 +117,28 @@ class Llemmy_Settings {
 	}
 
 	/**
+	 * Whether a llemmy server URL is acceptable to store and send the API
+	 * key to. HTTPS is required so the key never travels in clear text; plain
+	 * HTTP is allowed only for local development (WP_DEBUG) or when a site
+	 * owner opts in with the llemmy_allow_insecure_base_url filter.
+	 *
+	 * @param string $url Candidate base URL.
+	 * @return bool
+	 */
+	public static function is_allowed_base_url( $url ) {
+		$scheme = strtolower( (string) wp_parse_url( (string) $url, PHP_URL_SCHEME ) );
+		$host   = (string) wp_parse_url( (string) $url, PHP_URL_HOST );
+		if ( '' === $host ) {
+			return false;
+		}
+		if ( 'https' === $scheme ) {
+			return true;
+		}
+		$insecure_ok = ( defined( 'WP_DEBUG' ) && WP_DEBUG );
+		return 'http' === $scheme && (bool) apply_filters( 'llemmy_allow_insecure_base_url', $insecure_ok, $url );
+	}
+
+	/**
 	 * Get the configured base URL, always without a trailing slash.
 	 *
 	 * @return string
@@ -353,7 +375,7 @@ class Llemmy_Settings {
 	 */
 	public static function connect_url() {
 		$state = wp_generate_password( 32, false );
-		set_transient( 'llemmy_connect_state', $state, 15 * MINUTE_IN_SECONDS );
+		set_transient( 'llemmy_connect_state_' . get_current_user_id(), $state, 15 * MINUTE_IN_SECONDS );
 		$callback = admin_url( 'admin.php?page=' . Llemmy_Plugin::MENU_SETTINGS );
 		return add_query_arg(
 			array(
@@ -387,8 +409,8 @@ class Llemmy_Settings {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$settings_url = admin_url( 'admin.php?page=' . Llemmy_Plugin::MENU_SETTINGS );
 
-		$expected = get_transient( 'llemmy_connect_state' );
-		delete_transient( 'llemmy_connect_state' );
+		$expected = get_transient( 'llemmy_connect_state_' . get_current_user_id() );
+		delete_transient( 'llemmy_connect_state_' . get_current_user_id() );
 		if ( '' === $state || empty( $expected ) || ! hash_equals( (string) $expected, $state ) ) {
 			wp_safe_redirect( add_query_arg( 'llemmy_connect_error', 'state', $settings_url ) );
 			exit;

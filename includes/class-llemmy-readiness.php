@@ -266,7 +266,7 @@ class Llemmy_Readiness {
 		$circ = 2 * M_PI * 52;
 		$dash = $circ * $score / 100;
 		?>
-		<div class="llemmy-readiness" id="llemmy-readiness" data-score="<?php echo esc_attr( (string) $score ); ?>">
+		<div class="llemmy-readiness is-<?php echo esc_attr( $score >= 65 ? 'good' : ( $score >= 40 ? 'mid' : 'low' ) ); ?>" id="llemmy-readiness" data-score="<?php echo esc_attr( (string) $score ); ?>">
 			<div class="llemmy-readiness-hero">
 				<div class="llemmy-score-ring" role="img" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: score */ __( 'AI readiness score: %d out of 100', 'llemmy' ), $score ) ); ?>">
 					<svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true">
@@ -299,6 +299,46 @@ class Llemmy_Readiness {
 				</div>
 			</div>
 
+			<?php
+			// Quick wins: what the one-click fixes on this screen are worth.
+			$quick_count  = 0;
+			$quick_points = 0;
+			foreach ( $checks as $check ) {
+				if ( 'toggle' === $check['action'] ) {
+					++$quick_count;
+					$quick_points += max( 0, (int) $check['points'] - (int) $check['earned'] );
+				}
+			}
+			?>
+			<?php if ( $quick_count > 0 && $quick_points > 0 ) : ?>
+				<div class="llemmy-quickwins">
+					<span class="llemmy-quickwins-badge">+<?php echo esc_html( (string) $quick_points ); ?></span>
+					<span>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: number of fixes, 2: current score, 3: score after the fixes */
+								_n(
+									'%1$d one-click fix below takes this site from %2$d to %3$d.',
+									'%1$d one-click fixes below take this site from %2$d to %3$d.',
+									$quick_count,
+									'llemmy'
+								),
+								$quick_count,
+								$score,
+								min( 100, $score + $quick_points )
+							)
+						);
+						?>
+					</span>
+				</div>
+			<?php elseif ( $score >= 90 ) : ?>
+				<div class="llemmy-quickwins is-done">
+					<span class="llemmy-quickwins-badge">&#10003;</span>
+					<span><?php echo esc_html__( 'The on-site basics are in place. Next: see what AI says about you.', 'llemmy' ); ?></span>
+				</div>
+			<?php endif; ?>
+
 			<ul class="llemmy-checks">
 				<?php foreach ( $checks as $check ) : ?>
 					<li class="llemmy-check is-<?php echo esc_attr( $check['status'] ); ?>">
@@ -314,7 +354,7 @@ class Llemmy_Readiness {
 							<?php endif; ?>
 						</div>
 						<?php if ( 'toggle' === $check['action'] ) : ?>
-							<button type="button" class="button llemmy-check-fix" data-toggle="<?php echo esc_attr( $check['toggle'] ); ?>">
+							<button type="button" class="button button-primary llemmy-check-fix" data-toggle="<?php echo esc_attr( $check['toggle'] ); ?>">
 								<?php echo esc_html__( 'Turn on', 'llemmy' ); ?>
 							</button>
 						<?php elseif ( 'link' === $check['action'] && ! empty( $check['link'] ) ) : ?>

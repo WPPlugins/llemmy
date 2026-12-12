@@ -200,6 +200,7 @@ class Llemmy_Indexnow {
 		}
 
 		header( 'Content-Type: text/plain; charset=' . get_option( 'blog_charset' ) );
+		header( 'X-Content-Type-Options: nosniff' );
 		echo esc_html( $key );
 		exit;
 	}

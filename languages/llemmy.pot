@@ -2,270 +2,495 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: llemmy - AI Visibility, GEO & AI Traffic Analytics 0.7.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/llemmy\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-04T05:12:41+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-12T19:00:29+00:00\n"
+"Project-Id-Version: llemmy - AI Visibility, GEO & AI Traffic Analytics 0.16.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/llemmy\n"
 "X-Domain: llemmy\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: llemmy.php
+#: llemmy.php:3
 msgid "llemmy - AI Visibility, GEO & AI Traffic Analytics"
 msgstr ""
 
 #. Plugin URI of the plugin
-#. Author URI of the plugin
-#: llemmy.php
-msgid "https://llemmy.com"
+#: llemmy.php:4
+msgid "https://llemmy.com/features/wordpress"
 msgstr ""
 
 #. Description of the plugin
-#: llemmy.php
+#: llemmy.php:5
 msgid "See how ChatGPT, Claude, Perplexity and Google AI talk about your brand, measure your AI traffic, and turn visibility gaps into WordPress content."
 msgstr ""
 
 #. Author of the plugin
-#: llemmy.php
+#: llemmy.php:9
 #: includes/class-llemmy-network.php:96
-#: includes/class-llemmy-plugin.php:263
-#: includes/class-llemmy-plugin.php:264
+#: includes/class-llemmy-plugin.php:281
+#: includes/class-llemmy-plugin.php:282
 msgid "llemmy"
+msgstr ""
+
+#. Author URI of the plugin
+#: llemmy.php:10
+msgid "https://llemmy.com"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:72
+msgid "llemmy GEO"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:73
+msgid "Generative Engine Optimization: measure how AI answers describe your brand, and act on it."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:89
+msgid "Get AI visibility"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:90
+msgid "Your brand's AI visibility, share of voice, sentiment and GEO score across the tracked AI engines. Each headline figure carries its sample size and 95% confidence interval."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:103
+msgid "Get citation gaps"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:104
+msgid "The prompts and topics where your brand is invisible in AI answers and a competitor is named instead — the opportunities to act on first."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:105
+msgid "Maximum gaps to return (1-50)."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:118
+msgid "Get cited pages"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:119
+msgid "Which of your own pages AI engines cite in answers, separated from the third-party sources that also appear — so you know what content is already winning citations."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:120
+#: includes/class-llemmy-abilities.php:168
+msgid "Maximum pages to return (1-50)."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:135
+msgid "Get AI referral traffic"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:136
+msgid "Human visitors who arrived from AI answers, by engine, over a rolling window — the AI visibility that turned into real traffic on your site."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:152
+msgid "Get AI crawler activity"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:153
+msgid "Which AI crawlers fetched this site's pages, split by intent (training, retrieval, agent), verified against published bot IP ranges. A retrieval-bot hit is the leading indicator that an engine may cite the page."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:158
+msgid "Crawler telemetry is unavailable."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:166
+msgid "Get content freshness"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:167
+msgid "Your published pages ranked by staleness (oldest modified first), with an age bucket for each. AI engines favour fresh, recently-updated sources, so this is the refresh queue."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:172
+msgid "Content freshness is unavailable."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:182
+msgid "Generate a content brief"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:183
+msgid "Generate a GEO-optimized content brief for a title, topic or URL — an outline built to win AI citations. Produces a brief for a human to act on; it does not publish anything."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:189
+msgid "Working title or headline for the piece."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:193
+msgid "Topic or question the content should answer."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:197
+msgid "An existing URL to base the brief on (optional)."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:202
+msgid "Optional keywords to weave in."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:206
+msgid "Optional tone (e.g. authoritative, friendly)."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:213
+msgid "Content generation is a paid feature. Upgrade your llemmy plan to generate briefs."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:225
+msgid "Provide at least a title, topic or url."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:238
+msgid "Track a content campaign"
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:239
+msgid "Create a llemmy campaign to measure whether a piece of content moved your AI visibility against a day-0 baseline, optionally seeding it with a prompt to track. Does not publish content."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:245
+msgid "Campaign name (required)."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:249
+msgid "Optional description of what you shipped."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:253
+msgid "Optional prompt to track for this campaign (e.g. \"best CRM for startups\")."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:261
+msgid "Campaigns is a paid feature. Upgrade your llemmy plan to track effectiveness."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:265
+msgid "A campaign name is required."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:271
+#: includes/class-llemmy-abilities.php:350
+msgid "Connect this site to llemmy first (Settings → llemmy)."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:406
+msgid "Rolling window in days (7, 14, 28 or 90)."
+msgstr ""
+
+#: includes/class-llemmy-abilities.php:425
+msgid "Look-back window in days (1-90)."
 msgstr ""
 
 #: includes/class-llemmy-admin.php:27
 #: includes/class-llemmy-campaigns.php:32
 #: includes/class-llemmy-content-studio.php:32
-#: includes/class-llemmy-crawlers.php:1049
+#: includes/class-llemmy-crawlers.php:1121
 #: includes/class-llemmy-network.php:280
-#: includes/class-llemmy-settings.php:339
+#: includes/class-llemmy-settings.php:505
 msgid "You do not have permission to view this page."
 msgstr ""
 
 #: includes/class-llemmy-admin.php:38
-#: includes/class-llemmy-plugin.php:274
+#: includes/class-llemmy-plugin.php:292
 msgid "GEO dashboard"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:43
-#: includes/class-llemmy-campaigns.php:52
-#: includes/class-llemmy-content-studio.php:52
-msgid "Not connected yet"
-msgstr ""
-
-#: includes/class-llemmy-admin.php:45
-msgid "Add your llemmy API key and pick a project to see your GEO analytics here."
-msgstr ""
-
-#: includes/class-llemmy-admin.php:49
-#: includes/class-llemmy-campaigns.php:58
-#: includes/class-llemmy-content-studio.php:58
-#: includes/class-llemmy-crawlers.php:1075
-msgid "Go to settings"
-msgstr ""
-
-#: includes/class-llemmy-admin.php:58
+#: includes/class-llemmy-admin.php:54
 #: includes/class-llemmy-campaigns.php:67
 #: includes/class-llemmy-content-studio.php:65
 msgid "Open full project in llemmy"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:61
+#: includes/class-llemmy-admin.php:57
 #: includes/class-llemmy-campaigns.php:70
-#: includes/class-llemmy-plugin.php:476
+#: includes/class-llemmy-plugin.php:578
 msgid "Refresh"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:68
+#: includes/class-llemmy-admin.php:64
 msgid "Connection and tag health"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:70
+#: includes/class-llemmy-admin.php:66
 #: includes/class-llemmy-admin.php:83
-#: includes/class-llemmy-admin.php:105
-#: includes/class-llemmy-admin.php:113
+#: includes/class-llemmy-admin.php:102
+#: includes/class-llemmy-admin.php:112
+#: includes/class-llemmy-admin.php:196
+#: includes/class-llemmy-admin.php:207
+#: includes/class-llemmy-admin.php:216
 #: includes/class-llemmy-campaigns.php:79
 #: includes/class-llemmy-content-studio.php:93
-#: includes/class-llemmy-plugin.php:418
+#: includes/class-llemmy-plugin.php:475
 msgid "Loading..."
 msgstr ""
 
-#: includes/class-llemmy-admin.php:74
+#: includes/class-llemmy-admin.php:70
 msgid "Re-check tag on site"
 msgstr ""
 
 #: includes/class-llemmy-admin.php:81
-msgid "GEO snapshot"
+msgid "At a glance"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:86
-msgid "Every proportion is shown with its sample size (n) and 95% confidence interval. Metrics show \"not enough data yet\" until llemmy has collected enough answers."
-msgstr ""
-
-#: includes/class-llemmy-admin.php:93
+#: includes/class-llemmy-admin.php:90
 msgid "AI traffic"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:95
+#: includes/class-llemmy-admin.php:92
 msgid "Window"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:97
-#: includes/class-llemmy-crawlers.php:1087
+#: includes/class-llemmy-admin.php:94
+#: includes/class-llemmy-crawlers.php:1159
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:98
+#: includes/class-llemmy-admin.php:95
 msgid "Last 14 days"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:99
+#: includes/class-llemmy-admin.php:96
 msgid "Last 28 days"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:100
-#: includes/class-llemmy-crawlers.php:1203
+#: includes/class-llemmy-admin.php:97
+#: includes/class-llemmy-crawlers.php:1275
 msgid "Last 90 days"
 msgstr ""
 
-#: includes/class-llemmy-admin.php:111
+#: includes/class-llemmy-admin.php:110
+msgid "Visibility over time"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:122
+#: includes/class-llemmy-crawlers.php:1134
+msgid "AI crawlers"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:124
+msgid "See all"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:129
+msgid "Crawler tracking is off. Turn it on in settings to see which AI bots read this site."
+msgstr ""
+
+#: includes/class-llemmy-admin.php:133
+#: includes/class-llemmy-campaigns.php:58
+#: includes/class-llemmy-content-studio.php:58
+#: includes/class-llemmy-crawlers.php:1147
+msgid "Go to settings"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:151
+msgid "By kind"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:157
+msgid "AI-bot 404s"
+msgstr ""
+
+#. translators: %d: number of days
+#: includes/class-llemmy-admin.php:164
+#: includes/class-llemmy-plugin.php:519
+#, php-format
+msgid "estimated over last %d days"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:174
+msgid "Top bots"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:178
+msgid "Top crawled paths"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:185
+msgid "Counts come from PHP requests, so a full-page cache or CDN can serve bots without reaching PHP. Treat these as a floor, not a census."
+msgstr ""
+
+#: includes/class-llemmy-admin.php:194
+msgid "GEO snapshot"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:199
+msgid "Every proportion is shown with its sample size (n) and 95% confidence interval. Metrics show \"not enough data yet\" until llemmy has collected enough answers."
+msgstr ""
+
+#: includes/class-llemmy-admin.php:205
 msgid "Top cited pages and domains"
 msgstr ""
 
+#: includes/class-llemmy-admin.php:214
+msgid "AI referral funnel"
+msgstr ""
+
+#: includes/class-llemmy-admin.php:222
+#: includes/class-llemmy-plugin.php:517
+#: includes/class-llemmy-settings.php:817
+msgid "AI readiness"
+msgstr ""
+
 #. translators: %s: agency or consultant name
-#: includes/class-llemmy-admin.php:124
+#: includes/class-llemmy-admin.php:237
 #, php-format
 msgid "Site managed by %s."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:69
+#: includes/class-llemmy-ajax.php:73
 msgid "Security check failed. Please reload the page."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:72
+#: includes/class-llemmy-ajax.php:76
 msgid "You do not have permission to do that."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:172
+#: includes/class-llemmy-ajax.php:176
 msgid "llemmy did not accept that API key. Copy the full key from your llemmy account under Settings, then API Keys, and paste it again."
 msgstr ""
 
 #. translators: 1: base URL, 2: transport error detail
-#: includes/class-llemmy-ajax.php:177
+#: includes/class-llemmy-ajax.php:181
 #, php-format
 msgid "Could not reach llemmy at %1$s (%2$s). Check the base URL and that your server can make outbound HTTPS requests."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:212
-#: includes/class-llemmy-ajax.php:270
+#: includes/class-llemmy-ajax.php:210
+#: includes/class-llemmy-ajax.php:268
+msgid "The llemmy server address must start with https://."
+msgstr ""
+
+#: includes/class-llemmy-ajax.php:219
+#: includes/class-llemmy-ajax.php:281
 msgid "Enter an API key first."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:273
+#: includes/class-llemmy-ajax.php:284
 msgid "Choose a project first."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:293
+#: includes/class-llemmy-ajax.php:304
 msgid "That project was not found for this API key."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:341
+#: includes/class-llemmy-ajax.php:353
 msgid "Connected to llemmy."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:393
+#: includes/class-llemmy-ajax.php:405
 msgid "AI readiness settings saved."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:445
+#: includes/class-llemmy-ajax.php:457
 msgid "Crawler and IndexNow settings saved."
 msgstr ""
 
+#: includes/class-llemmy-ajax.php:507
+msgid "Unknown readiness feature."
+msgstr ""
+
+#: includes/class-llemmy-ajax.php:516
+#: includes/class-llemmy-plugin.php:543
+msgid "Done. Score updated."
+msgstr ""
+
+#: includes/class-llemmy-ajax.php:530
+msgid "Dismissed."
+msgstr ""
+
 #. translators: %d: HTTP status code
-#: includes/class-llemmy-ajax.php:473
+#: includes/class-llemmy-ajax.php:556
 #, php-format
 msgid "Ping accepted (HTTP %d). Acceptance does not guarantee or time indexing."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-llemmy-ajax.php:486
+#: includes/class-llemmy-ajax.php:569
 #, php-format
 msgid "IndexNow answered HTTP %d. A 403 usually means the key file is not reachable yet; check the key file link and your permalinks."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:519
-#: includes/class-llemmy-ajax.php:648
-#: includes/class-llemmy-ajax.php:741
-#: includes/class-llemmy-ajax.php:787
-#: includes/class-llemmy-ajax.php:984
-#: includes/class-llemmy-ajax.php:1021
-#: includes/class-llemmy-ajax.php:1093
+#: includes/class-llemmy-ajax.php:602
+#: includes/class-llemmy-ajax.php:715
+#: includes/class-llemmy-ajax.php:749
+#: includes/class-llemmy-ajax.php:834
+#: includes/class-llemmy-ajax.php:927
+#: includes/class-llemmy-ajax.php:973
+#: includes/class-llemmy-ajax.php:1170
+#: includes/class-llemmy-ajax.php:1209
+#: includes/class-llemmy-ajax.php:1281
 msgid "llemmy is not connected. Add your API key in settings."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:599
+#: includes/class-llemmy-ajax.php:785
 msgid "A llemmy tag is already on your site. Auto-injection stays paused."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:600
+#: includes/class-llemmy-ajax.php:786
 msgid "No existing tag found. llemmy will inject the tag."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:633
+#: includes/class-llemmy-ajax.php:819
 msgid "You cannot edit this post."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:670
-#: includes/class-llemmy-ajax.php:809
+#: includes/class-llemmy-ajax.php:856
+#: includes/class-llemmy-ajax.php:995
 msgid "llemmy did not return a brief. Please try again."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:782
+#: includes/class-llemmy-ajax.php:968
 msgid "This opportunity has nothing to brief on yet."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:828
+#: includes/class-llemmy-ajax.php:1014
 msgid "You cannot create posts."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:843
+#: includes/class-llemmy-ajax.php:1029
 msgid "llemmy content draft"
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:846
+#: includes/class-llemmy-ajax.php:1032
 msgid "Generate a brief before creating a draft."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:880
+#: includes/class-llemmy-ajax.php:1066
 msgid "Draft created. llemmy is not connected, so it was not tracked."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:889
+#: includes/class-llemmy-ajax.php:1075
 msgid "Draft created, but the tracked prompt could not be created in llemmy."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:896
+#: includes/class-llemmy-ajax.php:1082
 msgid "Draft created. This opportunity has no tracked prompt, so campaign tracking was skipped."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:918
+#: includes/class-llemmy-ajax.php:1104
 msgid "Draft created, but the campaign could not be created."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:1016
+#: includes/class-llemmy-ajax.php:1204
 msgid "Enter a campaign name."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:1036
+#: includes/class-llemmy-ajax.php:1224
 msgid "llemmy did not return the new campaign."
 msgstr ""
 
-#: includes/class-llemmy-ajax.php:1088
+#: includes/class-llemmy-ajax.php:1276
 msgid "No campaign selected."
 msgstr ""
 
@@ -283,13 +508,13 @@ msgstr ""
 msgid "The llemmy request was not successful."
 msgstr ""
 
-#: includes/class-llemmy-badge.php:79
+#: includes/class-llemmy-badge.php:85
 msgid "AI visibility by llemmy"
 msgstr ""
 
 #: includes/class-llemmy-campaigns.php:43
 #: includes/class-llemmy-campaigns.php:77
-#: includes/class-llemmy-plugin.php:293
+#: includes/class-llemmy-plugin.php:311
 msgid "Campaigns"
 msgstr ""
 
@@ -297,12 +522,17 @@ msgstr ""
 msgid "Track how the content you ship changes your visibility over time. Each campaign compares a baseline to the latest data, so you can see the lift from what you published."
 msgstr ""
 
+#: includes/class-llemmy-campaigns.php:52
+#: includes/class-llemmy-content-studio.php:52
+msgid "Not connected yet"
+msgstr ""
+
 #: includes/class-llemmy-campaigns.php:54
 msgid "Add your llemmy API key and pick a project to see your campaigns here."
 msgstr ""
 
 #: includes/class-llemmy-campaigns.php:83
-#: includes/class-llemmy-plugin.php:486
+#: includes/class-llemmy-plugin.php:588
 msgid "New campaign"
 msgstr ""
 
@@ -320,7 +550,7 @@ msgid "Description (optional)"
 msgstr ""
 
 #: includes/class-llemmy-campaigns.php:94
-#: includes/class-llemmy-plugin.php:487
+#: includes/class-llemmy-plugin.php:589
 msgid "Create campaign"
 msgstr ""
 
@@ -329,7 +559,7 @@ msgid "Campaign impact"
 msgstr ""
 
 #: includes/class-llemmy-campaigns.php:104
-#: includes/class-llemmy-plugin.php:501
+#: includes/class-llemmy-plugin.php:605
 msgid "Select a campaign to see its impact."
 msgstr ""
 
@@ -338,7 +568,7 @@ msgid "Every proportion is shown with its sample size (n) and 95% confidence int
 msgstr ""
 
 #: includes/class-llemmy-content-studio.php:43
-#: includes/class-llemmy-plugin.php:284
+#: includes/class-llemmy-plugin.php:302
 msgid "Content Studio"
 msgstr ""
 
@@ -363,7 +593,7 @@ msgid "Draft top opportunities"
 msgstr ""
 
 #: includes/class-llemmy-content-studio.php:88
-#: includes/class-llemmy-plugin.php:457
+#: includes/class-llemmy-plugin.php:559
 msgid "Content opportunities"
 msgstr ""
 
@@ -371,73 +601,119 @@ msgstr ""
 msgid "Visibility gaps show how often AI cites you today, with the sample size (n) and 95% confidence interval. Topic gaps are themes AI covers where you are not yet part of the answer. Briefs and drafts you create can be attached to a campaign so you can measure the lift."
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:212
+#: includes/class-llemmy-content-studio.php:226
+msgid "Your AI citation gap"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:230
+msgid "Keywords you rank for in Google where AI answers do not cite you yet. Being ranked is not the same as being recommended. Each row is a winnable citation."
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:232
+msgid "Topics where AI answers cite a competitor but not you yet. Each row is a winnable citation. Connect Search Console in llemmy to also see the Google keywords you rank for but AI ignores."
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:239
+msgid "Topic / keyword"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:241
+msgid "Your Google rank"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:243
+msgid "AI cites you?"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:244
+msgid "Next step"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:254
+msgid "Create content to get cited"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:273
+msgid "Yes"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:275
+msgid "No - a rival is"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:277
+msgid "Not yet"
+msgstr ""
+
+#: includes/class-llemmy-content-studio.php:298
+#: includes/class-llemmy-readiness.php:128
+#: includes/class-llemmy-readiness.php:143
 msgid "Content freshness"
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:214
+#: includes/class-llemmy-content-studio.php:300
 msgid "AI answer engines retrieve and rerank web content, and studies of AI citations skew heavily toward recently updated pages. Keeping cornerstone content current is one of the few freshness levers you control."
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:218
+#: includes/class-llemmy-content-studio.php:304
 msgid "No published posts or pages yet."
 msgstr ""
 
 #. translators: 1: number of items untouched for over a year, 2: total published items
-#: includes/class-llemmy-content-studio.php:225
+#: includes/class-llemmy-content-studio.php:311
 #, php-format
 msgid "%1$s of %2$s published items untouched for over a year."
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:242
+#: includes/class-llemmy-content-studio.php:328
 msgid "(no title)"
 msgstr ""
 
 #. translators: %s: last updated date
-#: includes/class-llemmy-content-studio.php:250
+#: includes/class-llemmy-content-studio.php:336
 #, php-format
 msgid "Last updated %s"
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:259
+#: includes/class-llemmy-content-studio.php:345
 msgid "stale"
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:261
+#: includes/class-llemmy-content-studio.php:347
 msgid "aging"
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:263
+#: includes/class-llemmy-content-studio.php:349
 msgid "fresh"
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:270
+#: includes/class-llemmy-content-studio.php:356
 msgid "Refresh checklist"
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:292
+#: includes/class-llemmy-content-studio.php:378
 msgid "Refresh the data points, examples and screenshots, and update the sections a reader would actually notice. Cosmetic date bumps do nothing."
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:293
+#: includes/class-llemmy-content-studio.php:379
 msgid "Add a short \"what changed\" note near the top so readers and crawlers can see the substance of the update."
 msgstr ""
 
 #. translators: %s: settings page URL (AI readiness section)
-#: includes/class-llemmy-content-studio.php:300
+#: includes/class-llemmy-content-studio.php:386
 #, php-format
 msgid "Verify the page emits dateModified in its schema. The <a href=\"%s\">AI readiness section</a> in llemmy settings handles this."
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:305
+#: includes/class-llemmy-content-studio.php:391
 msgid "Verify the page emits dateModified in its schema. The AI readiness section in llemmy settings handles this."
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:309
+#: includes/class-llemmy-content-studio.php:395
 msgid "Re-run the topic through the content opportunities list on this screen to fold in the questions AI is being asked now."
 msgstr ""
 
-#: includes/class-llemmy-content-studio.php:310
+#: includes/class-llemmy-content-studio.php:396
 msgid "After a real update, resubmit the URL in Google Search Console so the refreshed version is recrawled sooner."
 msgstr ""
 
@@ -451,167 +727,166 @@ msgstr ""
 msgid "Published: %s"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1062
-msgid "AI crawlers"
-msgstr ""
-
-#: includes/class-llemmy-crawlers.php:1066
+#: includes/class-llemmy-crawlers.php:1138
 msgid "Which AI bots fetch this site, what they read, and whether the traffic really came from the operator it claims. Bots only: no visitor data is recorded."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1071
+#: includes/class-llemmy-crawlers.php:1143
 msgid "Crawler tracking is off"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1072
+#: includes/class-llemmy-crawlers.php:1144
 msgid "Turn on \"Track AI crawler visits\" in settings to start counting AI bot requests."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1081
+#: includes/class-llemmy-crawlers.php:1153
 msgid "Not ready yet"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1082
+#: includes/class-llemmy-crawlers.php:1154
 msgid "The crawler-hits table could not be created. Deactivate and reactivate the plugin, or check your database user can create tables."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1091
-#: includes/class-llemmy-crawlers.php:1207
+#: includes/class-llemmy-crawlers.php:1163
+#: includes/class-llemmy-crawlers.php:1279
 msgid "AI bot hits"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1095
-#: includes/class-llemmy-crawlers.php:1211
+#: includes/class-llemmy-crawlers.php:1167
+#: includes/class-llemmy-crawlers.php:1283
 msgid "Verified hits"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1099
-#: includes/class-llemmy-crawlers.php:1215
+#: includes/class-llemmy-crawlers.php:1171
+#: includes/class-llemmy-crawlers.php:1287
+#: includes/class-llemmy-plugin.php:525
 msgid "Training"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1103
-#: includes/class-llemmy-crawlers.php:1219
+#: includes/class-llemmy-crawlers.php:1175
+#: includes/class-llemmy-crawlers.php:1291
+#: includes/class-llemmy-plugin.php:526
 msgid "Retrieval"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1107
+#: includes/class-llemmy-crawlers.php:1179
+#: includes/class-llemmy-plugin.php:527
 msgid "Agent"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1111
-#: includes/class-llemmy-crawlers.php:1223
+#: includes/class-llemmy-crawlers.php:1183
+#: includes/class-llemmy-crawlers.php:1295
 msgid "Bot 404s"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1117
+#: includes/class-llemmy-crawlers.php:1189
 msgid "Counts come from PHP requests. Full-page caches and CDNs can serve bots without reaching PHP, so treat these as a floor, not a census."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1118
+#: includes/class-llemmy-crawlers.php:1190
 msgid "Retrieval fetches are answer-time reads; training fetches feed model corpora."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1123
+#: includes/class-llemmy-crawlers.php:1195
 msgid "Top bots (7 days)"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1125
+#: includes/class-llemmy-crawlers.php:1197
 msgid "No AI bot hits recorded yet. Bots usually show up within a few days on an indexed site."
 msgstr ""
 
 #. translators: %s: verified hit count
-#: includes/class-llemmy-crawlers.php:1135
+#: includes/class-llemmy-crawlers.php:1207
 #, php-format
 msgid "%s verified"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1139
+#: includes/class-llemmy-crawlers.php:1211
 msgid "verification unavailable for this bot"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1147
+#: includes/class-llemmy-crawlers.php:1219
 msgid "Verified means the request IP matched the operator's published bot IP ranges. Bots whose operator publishes no list count as unverified; that says nothing bad about them."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1153
+#: includes/class-llemmy-crawlers.php:1225
 msgid "Top crawled paths (7 days)"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1155
-#: includes/class-llemmy-crawlers.php:1230
+#: includes/class-llemmy-crawlers.php:1227
+#: includes/class-llemmy-crawlers.php:1302
 msgid "Nothing yet."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1174
+#: includes/class-llemmy-crawlers.php:1246
 msgid "90-day history and portfolio rollup"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1176
+#: includes/class-llemmy-crawlers.php:1248
 msgid "AI crawler analytics with history, verified-bot detection and portfolio rollup is part of llemmy Enterprise. The 7-day view above stays free and local to this site."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1180
-#: includes/class-llemmy-plugin.php:434
-#: includes/class-llemmy-plugin.php:480
+#: includes/class-llemmy-crawlers.php:1252
+#: includes/class-llemmy-plugin.php:492
+#: includes/class-llemmy-plugin.php:582
 msgid "See plans"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1228
+#: includes/class-llemmy-crawlers.php:1300
 msgid "Retrieval vs training, by week"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1241
+#: includes/class-llemmy-crawlers.php:1313
 msgid "Week of"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1242
+#: includes/class-llemmy-crawlers.php:1314
 msgid "Hits"
 msgstr ""
 
 #. translators: %s: week start date
-#: includes/class-llemmy-crawlers.php:1250
+#: includes/class-llemmy-crawlers.php:1322
 #, php-format
 msgid "%s, retrieval"
 msgstr ""
 
 #. translators: %s: week start date
-#: includes/class-llemmy-crawlers.php:1252
+#: includes/class-llemmy-crawlers.php:1324
 #, php-format
 msgid "%s, training"
 msgstr ""
 
 #. translators: %s: week start date
-#: includes/class-llemmy-crawlers.php:1255
+#: includes/class-llemmy-crawlers.php:1327
 #, php-format
 msgid "%s, agent"
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1263
+#: includes/class-llemmy-crawlers.php:1335
 msgid "Cloud sync"
 msgstr ""
 
 #. translators: %s: human time diff since the last sync
-#: includes/class-llemmy-crawlers.php:1271
+#: includes/class-llemmy-crawlers.php:1343
 #, php-format
 msgid "Last synced to llemmy %s ago. Aggregated bot counts only; no visitor data leaves this site."
 msgstr ""
 
 #. translators: 1: human time diff, 2: HTTP status code
-#: includes/class-llemmy-crawlers.php:1279
+#: includes/class-llemmy-crawlers.php:1351
 #, php-format
 msgid "Last sync attempt %1$s ago failed (HTTP %2$d). It retries daily."
 msgstr ""
 
-#: includes/class-llemmy-crawlers.php:1286
+#: includes/class-llemmy-crawlers.php:1358
 msgid "Not synced yet. Aggregates are pushed to llemmy once a day for history and portfolio rollups."
 msgstr ""
 
-#: includes/class-llemmy-indexnow.php:362
+#: includes/class-llemmy-indexnow.php:370
 msgid "IndexNow is turned off. Enable and save it first."
 msgstr ""
 
-#: includes/class-llemmy-indexnow.php:371
+#: includes/class-llemmy-indexnow.php:379
 msgid "Could not reach api.indexnow.org. Check that your server can make outbound HTTPS requests."
 msgstr ""
 
@@ -636,7 +911,7 @@ msgid "Generate a GEO content brief for this page, grounded in the questions AI 
 msgstr ""
 
 #: includes/class-llemmy-metabox.php:91
-#: includes/class-llemmy-plugin.php:464
+#: includes/class-llemmy-plugin.php:566
 msgid "Tone"
 msgstr ""
 
@@ -661,12 +936,12 @@ msgid "Conversational"
 msgstr ""
 
 #: includes/class-llemmy-metabox.php:103
-#: includes/class-llemmy-plugin.php:462
+#: includes/class-llemmy-plugin.php:564
 msgid "Generate brief"
 msgstr ""
 
 #: includes/class-llemmy-metabox.php:113
-#: includes/class-llemmy-plugin.php:421
+#: includes/class-llemmy-plugin.php:478
 msgid "Copy"
 msgstr ""
 
@@ -692,7 +967,7 @@ msgid "Could not fetch. Check this site's connection."
 msgstr ""
 
 #: includes/class-llemmy-network.php:250
-#: includes/class-llemmy-plugin.php:413
+#: includes/class-llemmy-plugin.php:470
 msgid "not enough data yet"
 msgstr ""
 
@@ -717,7 +992,7 @@ msgid "Site"
 msgstr ""
 
 #: includes/class-llemmy-network.php:345
-#: includes/class-llemmy-settings.php:776
+#: includes/class-llemmy-settings.php:1012
 msgid "Status"
 msgstr ""
 
@@ -726,7 +1001,8 @@ msgid "llemmy project"
 msgstr ""
 
 #: includes/class-llemmy-network.php:347
-#: includes/class-llemmy-plugin.php:440
+#: includes/class-llemmy-plugin.php:511
+#: includes/class-llemmy-readiness.php:414
 msgid "Visibility"
 msgstr ""
 
@@ -735,7 +1011,7 @@ msgid "AI crawlers (7d)"
 msgstr ""
 
 #: includes/class-llemmy-network.php:349
-#: includes/class-llemmy-settings.php:460
+#: includes/class-llemmy-settings.php:654
 msgid "Managed by"
 msgstr ""
 
@@ -756,7 +1032,7 @@ msgid "Configure"
 msgstr ""
 
 #: includes/class-llemmy-network.php:387
-#: includes/class-llemmy-plugin.php:275
+#: includes/class-llemmy-plugin.php:293
 msgid "Dashboard"
 msgstr ""
 
@@ -770,605 +1046,999 @@ msgstr ""
 msgid "Visibility is cached for about six hours per site. Up to %d uncached sites are fetched per page load; reload to fill in the rest."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:241
+#: includes/class-llemmy-plugin.php:259
 msgid "llemmy is almost ready."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:242
+#: includes/class-llemmy-plugin.php:260
 msgid "Connect this site with your llemmy API key to install the AI-traffic tag and see how AI talks about your brand. It takes about two minutes."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:246
+#: includes/class-llemmy-plugin.php:264
 msgid "Connect your site"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:249
+#: includes/class-llemmy-plugin.php:267
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:283
+#: includes/class-llemmy-plugin.php:301
 msgid "llemmy Content Studio"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:292
+#: includes/class-llemmy-plugin.php:310
 msgid "llemmy Campaigns"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:301
+#: includes/class-llemmy-plugin.php:319
 msgid "llemmy AI crawlers"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:302
+#: includes/class-llemmy-plugin.php:320
 msgid "AI Crawlers"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:310
+#: includes/class-llemmy-plugin.php:328
 msgid "llemmy settings"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:311
-#: includes/class-llemmy-plugin.php:357
-#: includes/class-llemmy-settings.php:364
+#: includes/class-llemmy-plugin.php:329
+#: includes/class-llemmy-plugin.php:375
+#: includes/class-llemmy-settings.php:539
 msgid "Settings"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:414
+#: includes/class-llemmy-plugin.php:471
 msgid "Something went wrong."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:415
+#: includes/class-llemmy-plugin.php:472
 msgid "Saving..."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:416
+#: includes/class-llemmy-plugin.php:473
 msgid "Saved."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:417
+#: includes/class-llemmy-plugin.php:474
 msgid "Testing..."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:419
+#: includes/class-llemmy-plugin.php:476
 msgid "Generating..."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:420
+#: includes/class-llemmy-plugin.php:477
 msgid "Copied."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:422
+#: includes/class-llemmy-plugin.php:479
 msgid "Re-checking..."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:423
+#: includes/class-llemmy-plugin.php:480
 msgid "Tag detected on site"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:424
+#: includes/class-llemmy-plugin.php:481
 msgid "Waiting for first hit"
 msgstr ""
 
 #. translators: %s: date and time of the last tag hit
-#: includes/class-llemmy-plugin.php:426
+#: includes/class-llemmy-plugin.php:483
 #, php-format
 msgid "Last hit: %s"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:427
+#: includes/class-llemmy-plugin.php:484
+msgid "Select a project…"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:485
 msgid "1 project found"
 msgstr ""
 
 #. translators: %d: number of projects
-#: includes/class-llemmy-plugin.php:429
+#: includes/class-llemmy-plugin.php:487
 #, php-format
 msgid "%d projects found"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:430
+#: includes/class-llemmy-plugin.php:488
 msgid "Your key works, but this account has no projects yet. Create a project in llemmy first, then test again."
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:431
+#: includes/class-llemmy-plugin.php:489
 msgid "A tag is already installed; auto-injection paused"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:432
+#: includes/class-llemmy-plugin.php:490
 msgid "llemmy is injecting the tag"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:433
+#: includes/class-llemmy-plugin.php:491
 msgid "Tag injection is off"
 msgstr ""
 
-#: includes/class-llemmy-plugin.php:435
-msgid "sessions"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:436
-msgid "events"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:437
-msgid "AI sessions"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:438
-msgid "Other sessions"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:439
-msgid "By AI engine"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:441
-msgid "Share of voice"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:442
-msgid "Sentiment"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:443
-msgid "GEO score"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:444
-msgid "Top cited domains"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:445
-msgid "Top cited pages"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:446
-msgid "Your pages winning AI citations"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:447
-msgid "None of your pages are cited by AI yet. Publish citable content to change that."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:448
-msgid "Set your brand domain in llemmy to see which of your pages AI cites."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:449
-msgid "Where AI sources its answers"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:450
-msgid "you"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:451
-msgid "citations"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:452
-msgid "mean of"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:453
-msgid "95% CI"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:454
-msgid "No data for this window yet."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:458
-msgid "No opportunities yet. Once llemmy has collected enough answers, gaps you can act on will appear here."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:459
-msgid "Visibility gap"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:460
-msgid "Topic gap"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:461
-msgid "cited in"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:463
-msgid "Create WordPress draft"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:465
-msgid "Track effectiveness (optional)"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:466
-msgid "Attach this to a campaign so llemmy can measure the lift after you publish."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:467
-msgid "Do not track"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:468
-msgid "New campaign..."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:469
-msgid "New campaign name"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:470
-msgid "Draft created"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:471
-msgid "Edit in WordPress"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:472
-msgid "Tracked in campaign"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:473
-msgid "Drafting top opportunities..."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:474
-msgid "Done."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:475
-msgid "Stopped: your plan or monthly quota was reached."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:479
-msgid "Upgrade"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:481
-msgid "Upgrade to generate content briefs and WordPress drafts."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:482
-msgid "Campaigns is a paid feature"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:483
-msgid "Track whether the content you ship actually moved your AI visibility. Campaigns compares a baseline to the latest data for visibility, share of voice, sentiment and citation rate."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:488
-msgid "No campaigns yet. Create one to start tracking effectiveness."
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:489
-msgid "prompts"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:490
-msgid "1 prompt"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:491
-msgid "Baseline"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:492
-msgid "Current"
-msgstr ""
-
-#: includes/class-llemmy-plugin.php:493
-msgid "Change"
-msgstr ""
-
 #: includes/class-llemmy-plugin.php:494
-msgid "Citation rate"
+msgid "Do more with a llemmy plan"
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:495
-msgid "Days elapsed"
+msgid "Your free dashboard shows how AI answers see you. A plan turns that into action."
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:496
-msgid "Prompts tracked"
+msgid "Sample: campaign impact"
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:497
-msgid "Started"
+msgid "Campaigns: prove your content moved visibility, share of voice and citation rate"
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:498
-msgid "Open campaign in llemmy"
+msgid "Track more competitors and prompts, refreshed daily"
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:499
-msgid "Your content for this campaign"
+msgid "Unlimited content briefs and drafts in Content Studio"
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:500
-msgid "No drafts or posts on this site are attached to this campaign yet."
+msgid "AI crawler history and trends, not just the last 7 days"
 msgstr ""
 
+#. translators: %d: number of free content briefs remaining
 #: includes/class-llemmy-plugin.php:502
-msgid "Edit"
+#, php-format
+msgid "You have %d free content briefs left."
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:503
-msgid "View"
+#: includes/class-llemmy-plugin.php:598
+msgid "Citation rate"
 msgstr ""
 
 #: includes/class-llemmy-plugin.php:504
+#: includes/class-llemmy-plugin.php:595
+msgid "Baseline"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:505
+#: includes/class-llemmy-plugin.php:596
+msgid "Current"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:506
+msgid "sessions"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:507
+msgid "events"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:508
+msgid "AI sessions"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:509
+msgid "Other sessions"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:510
+msgid "By AI engine"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:512
+#: includes/class-llemmy-readiness.php:419
+msgid "Share of voice"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:513
+msgid "Sentiment"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:514
+msgid "GEO score"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:520
+msgid "AI sessions trend"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:521
+msgid "Confirmed vs suspected vs other"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:522
+msgid "Confirmed AI"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:523
+#: includes/class-llemmy-plugin.php:553
+msgid "Suspected AI"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:524
+msgid "AI sessions are estimated from the on-site llemmy tag over the selected window."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:528
+msgid "Top cited domains"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:529
+msgid "Top cited pages"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:530
+msgid "Your pages winning AI citations"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:531
+msgid "None of your pages are cited by AI yet. Publish citable content to change that."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:532
+msgid "Set your brand domain in llemmy to see which of your pages AI cites."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:533
+msgid "Where AI sources its answers"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:534
+msgid "you"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:535
+msgid "citations"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:536
+msgid "mean of"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:537
+msgid "95% CI"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:538
+msgid "No data for this window yet."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:541
+msgid "Your project is collecting its first answers. Metrics appear after the first scheduled run, usually within a day, always with their sample size."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:542
+msgid "No AI sessions recorded for this window yet. Once the tag sees its first AI-referred visit, engines show up here."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:546
+msgid "Not enough data yet to chart a trend. Check back after llemmy has collected a few days of answers."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:547
+msgid "llemmy refreshes on a daily schedule, not real time."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:548
+msgid "Landed"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:549
+msgid "Engaged"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:550
+msgid "Intent"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:551
+msgid "Converted"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:552
+msgid "AI"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:554
+msgid "Organic"
+msgstr ""
+
+#. translators: %d: number of days
+#: includes/class-llemmy-plugin.php:556
+#, php-format
+msgid "Estimated over the last %d days from the on-site llemmy tag."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:560
+msgid "No opportunities yet. Once llemmy has collected enough answers, gaps you can act on will appear here."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:561
+msgid "Visibility gap"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:562
+msgid "Topic gap"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:563
+msgid "cited in"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:565
+msgid "Create WordPress draft"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:567
+msgid "Track effectiveness (optional)"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:568
+msgid "Attach this to a campaign so llemmy can measure the lift after you publish."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:569
+msgid "Do not track"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:570
+msgid "New campaign..."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:571
+msgid "New campaign name"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:572
+msgid "Draft created"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:573
+msgid "Edit in WordPress"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:574
+msgid "Tracked in campaign"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:575
+msgid "Drafting top opportunities..."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:576
+msgid "Done."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:577
+msgid "Stopped: your plan or monthly quota was reached."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:581
+msgid "Upgrade"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:583
+msgid "Upgrade to generate content briefs and WordPress drafts."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:584
+msgid "Campaigns is a paid feature"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:585
+msgid "Track whether the content you ship actually moved your AI visibility. Campaigns compares a baseline to the latest data for visibility, share of voice, sentiment and citation rate."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:590
+msgid "No campaigns yet. Create one to start tracking effectiveness."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:591
+msgid "A campaign is a before-and-after snapshot: name the push you are about to make, ship the content, and llemmy compares your visibility, share of voice and citations against the baseline."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:592
+msgid "e.g. Q3 AI visibility push"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:593
+msgid "prompts"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:594
+msgid "1 prompt"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:597
+msgid "Change"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:599
+msgid "Days elapsed"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:600
+msgid "Prompts tracked"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:601
+msgid "Started"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:602
+msgid "Open campaign in llemmy"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:603
+msgid "Your content for this campaign"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:604
+msgid "No drafts or posts on this site are attached to this campaign yet."
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:606
+msgid "Edit"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:607
+msgid "View"
+msgstr ""
+
+#: includes/class-llemmy-plugin.php:608
 msgid "Created."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:368
+#: includes/class-llemmy-readiness.php:44
+#: includes/class-llemmy-readiness.php:55
+msgid "Structured data (JSON-LD)"
+msgstr ""
+
+#. translators: %s: SEO plugin name
+#: includes/class-llemmy-readiness.php:49
+#, php-format
+msgid "Handled by %s. AI engines can read who you are and when content was updated."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:60
+msgid "Organization and Article markup is on, so AI engines can read who you are and when content was updated."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:61
+msgid "Without schema, AI engines have to guess who published your content and how fresh it is."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:71
+msgid "Your robots.txt explicitly welcomes the major AI crawlers and points them at your sitemap."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:73
+msgid "A physical robots.txt file exists, so WordPress (and this rule set) cannot manage it. Review that file to make sure AI crawlers are not blocked."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:75
+msgid "AI engines that cannot crawl you cannot cite you. Add explicit welcome rules for the major AI crawlers."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:79
+msgid "AI crawlers allowed in robots.txt"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:95
+msgid "llms.txt site overview"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:100
+msgid "Your site serves /llms.txt, a plain-text overview AI tools use to understand what you publish."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:101
+msgid "llms.txt is a simple convention that hands AI tools a clean overview of your site: name, key pages, recent posts."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:105
+msgid "Fix permalinks first"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:111
+msgid "Readable URLs (pretty permalinks)"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:116
+msgid "Your URLs are human-readable, which AI answers quote and link far more often than plain ?p= links."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:117
+msgid "Plain ?p= permalinks are rarely quoted by AI answers, and llms.txt and IndexNow both need a pretty permalink structure."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:120
+msgid "Open permalink settings"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:132
+msgid "No published posts or pages yet. AI engines cite sites that publish; your first citable content is the biggest single win available."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:135
+msgid "Write something"
+msgstr ""
+
+#. translators: 1: stale count, 2: total published count
+#: includes/class-llemmy-readiness.php:149
+#, php-format
+msgid "%1$s of %2$s published items have not been touched in over a year. Studies of AI citations skew toward recently updated content."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:155
+msgid "See the refresh list"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:163
+msgid "AI crawler visibility"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:168
+msgid "Counting visits from GPTBot, ClaudeBot, PerplexityBot and other AI bots. Bots only, stored on your server."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:169
+msgid "See which AI bots already read your site (bots only, stored locally, no visitor data)."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:172
+msgid "Enabling also downloads the published bot IP lists from openai.com daily so hits can be verified."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:179
+msgid "Instant indexing (IndexNow)"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:184
+msgid "Publishing or updating a post notifies the participating search engines immediately, so new content becomes citable sooner."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:185
+msgid "Tell search engines the moment you publish. Faster indexing can mean your content becomes citable by AI answers sooner."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:188
+msgid "Enabling sends the changed post URL, your site host and a plugin-generated key to api.indexnow.org on publish."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:216
+msgid "Excellent"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:219
+msgid "Good"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:222
+msgid "Needs work"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:224
+msgid "At risk"
+msgstr ""
+
+#. translators: 1: site host, 2: score, 3: grade
+#: includes/class-llemmy-readiness.php:239
+#, php-format
+msgid "AI readiness for %1$s: %2$d/100 (%3$s)"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:249
+msgid "Measured locally by the llemmy WordPress plugin."
+msgstr ""
+
+#. translators: %d: score
+#: includes/class-llemmy-readiness.php:271
+#, php-format
+msgid "AI readiness score: %d out of 100"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:289
+msgid "How ready is this site for AI search?"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:291
+msgid "Measured on your server just now, from real site signals. Every fix below is one click, and the score updates as you go."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:295
+msgid "Copy summary"
+msgstr ""
+
+#. translators: 1: number of fixes, 2: current score, 3: score after the fixes
+#: includes/class-llemmy-readiness.php:321
+#, php-format
+msgid "%1$d one-click fix below takes this site from %2$d to %3$d."
+msgid_plural "%1$d one-click fixes below take this site from %2$d to %3$d."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-llemmy-readiness.php:338
+msgid "The on-site basics are in place. Next: see what AI says about you."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:358
+msgid "Turn on"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:362
+msgid "Review"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:383
+msgid "AI assistants are already answering questions about your topics. Step one takes ten seconds and happens entirely on this site: see how ready you are, and fix the gaps."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:392
+msgid "Then: see what AI actually says about you"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:394
+msgid "Connect a free llemmy account and this dashboard fills with how ChatGPT, Claude, Perplexity and Google AI answer questions about your brand: visibility, sentiment, which of your pages get cited, and the AI sessions landing on this site."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:397
+msgid "Click connect and approve (free account, about two minutes, no key to paste)"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:398
+msgid "llemmy starts asking AI engines about your brand on a schedule"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:399
+msgid "Your first visibility numbers appear right here, with honest sample sizes"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:403
+msgid "Connect free"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:406
+msgid "Use an API key instead"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:411
+msgid "Example data"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:424
+msgid "AI sessions (28d)"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:426
+msgid "by engine"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:435
+msgid "Yours appears here after you connect. Real numbers always carry their sample size and confidence interval."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:506
+msgid "Is llemmy helping you see how AI talks about your brand? A quick review helps other WordPress users find it."
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:510
+msgid "Leave a review"
+msgstr ""
+
+#: includes/class-llemmy-readiness.php:513
+msgid "No thanks"
+msgstr ""
+
+#: includes/class-llemmy-settings.php:543
 msgid "Connect this site to llemmy to install the AI-traffic tag and surface your GEO analytics in wp-admin."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:372
+#: includes/class-llemmy-settings.php:547
+msgid "Connected to llemmy. Your AI-traffic tag is installed and your GEO analytics are loading."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:552
+msgid "Connected your key, but your llemmy account has no project yet. Create one in llemmy, then reconnect."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:556
+msgid "Connected. Your account has several projects and none matched this site, so choose which one this site reports into below, then Save changes."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:558
+msgid "That connect link expired before it completed. Please try connecting again."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:560
+msgid "The connection could not be verified. Please try connecting again."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:567
 msgid "Connection"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:375
-msgid "Connecting is free: analytics, the AI-traffic tag and content opportunities are included with a free llemmy account. Generating briefs and drafts and Campaigns effectiveness tracking need a paid plan."
+#: includes/class-llemmy-settings.php:570
+msgid "Connecting is free: analytics, the AI-traffic tag, content opportunities and a couple of free content briefs are included with a free llemmy account. Unlimited briefs, WordPress drafts and Campaigns effectiveness tracking need a paid plan."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:382
-msgid "llemmy base URL"
+#: includes/class-llemmy-settings.php:576
+msgid "Connect to llemmy"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:393
-msgid "Leave as https://llemmy.com unless you self-host llemmy."
+#: includes/class-llemmy-settings.php:580
+msgid "One click: sign in or create a free account, approve, and you are connected. No API key to paste, no WordPress Application Password needed."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:399
+#: includes/class-llemmy-settings.php:584
+msgid "Prefer to paste a key?"
+msgstr ""
+
+#: includes/class-llemmy-settings.php:585
+msgid "Enter it manually below instead."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:593
 msgid "API key"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:407
+#: includes/class-llemmy-settings.php:601
 msgid "Key stored. Leave blank to keep it."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:407
+#: includes/class-llemmy-settings.php:601
 msgid "Paste your llemmy API key"
 msgstr ""
 
 #. translators: %s: masked key hint
-#: includes/class-llemmy-settings.php:415
+#: includes/class-llemmy-settings.php:609
 #, php-format
 msgid "Connected. Stored key: %s"
 msgstr ""
 
 #. translators: %s: settings/keys URL
-#: includes/class-llemmy-settings.php:427
+#: includes/class-llemmy-settings.php:621
 #, php-format
 msgid "Create a key in your llemmy account under Settings then API Keys. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Open llemmy</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:438
+#: includes/class-llemmy-settings.php:632
 msgid "Project"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:447
+#: includes/class-llemmy-settings.php:641
 msgid "Test your key to load projects"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:451
+#: includes/class-llemmy-settings.php:645
 msgid "Test key and load projects"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:454
+#: includes/class-llemmy-settings.php:648
 msgid "Choose which llemmy project this site reports into. Agencies: give each client site its own project so its data stays separate."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:468
+#: includes/class-llemmy-settings.php:662
 msgid "Your agency name (optional)"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:471
+#: includes/class-llemmy-settings.php:665
 msgid "Optional. For agencies and consultants: shows a small \"Site managed by\" note on the llemmy dashboard in wp-admin. Leave blank to hide it."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:477
+#: includes/class-llemmy-settings.php:671
 msgid "Plan"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:484
+#: includes/class-llemmy-settings.php:678
 msgid "Content generation and Campaigns effectiveness tracking are included on your plan."
 msgstr ""
 
 #. translators: %s: pricing URL
-#: includes/class-llemmy-settings.php:490
+#: includes/class-llemmy-settings.php:684
 #, php-format
 msgid "The free plan includes analytics and content opportunities. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Upgrade</a> to generate briefs and drafts, track campaign effectiveness, and remove the badge."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:501
+#: includes/class-llemmy-settings.php:695
 msgid "AI-traffic tag"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:510
+#: includes/class-llemmy-settings.php:704
 msgid "Auto-install the llemmy AI-traffic tag on this site"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:513
+#: includes/class-llemmy-settings.php:707
 msgid "The tag is only injected when it is not already present on your site. It carries a public site token, never your secret API key."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:518
+#: includes/class-llemmy-settings.php:712
 msgid "Powered by llemmy badge"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:527
-msgid "Show 'Powered by llemmy' badge in the site footer"
+#: includes/class-llemmy-settings.php:721
+msgid "Show an 'AI visibility by llemmy' badge in the site footer"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:530
-msgid "Optional on every plan. A small \"AI visibility by llemmy\" link in your footer. It is on by default and helps others discover llemmy; turn it off anytime."
+#: includes/class-llemmy-settings.php:724
+msgid "Off by default and entirely optional on every plan. If you check this box, a small \"AI visibility by llemmy\" link is added to your site footer. Nothing is shown on your site unless you enable it here."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:539
+#: includes/class-llemmy-settings.php:746
+msgid "Advanced (self-hosted llemmy)"
+msgstr ""
+
+#: includes/class-llemmy-settings.php:751
+msgid "llemmy base URL"
+msgstr ""
+
+#: includes/class-llemmy-settings.php:762
+msgid "Only change this if you run your own llemmy instance. Everyone else should leave it alone."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:773
 msgid "Save and connect"
 msgstr ""
 
 #. translators: %s: pricing URL
-#: includes/class-llemmy-settings.php:554
+#: includes/class-llemmy-settings.php:788
 #, php-format
 msgid "Connect, analytics, and content opportunities are free. Generating briefs and drafts and Campaigns effectiveness tracking need a paid plan. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">See plans</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:583
-msgid "AI readiness"
-msgstr ""
-
-#: includes/class-llemmy-settings.php:585
+#: includes/class-llemmy-settings.php:819
 msgid "Make this site easier for AI engines to read and cite. Everything here runs locally, is free, and needs no llemmy account."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:591
+#: includes/class-llemmy-settings.php:825
 msgid "JSON-LD schema"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:600
+#: includes/class-llemmy-settings.php:834
 msgid "Add Organization and Article schema to this site"
 msgstr ""
 
 #. translators: %s: name of the active SEO plugin
-#: includes/class-llemmy-settings.php:608
+#: includes/class-llemmy-settings.php:842
 #, php-format
 msgid "Schema markup is handled by %s, so llemmy leaves this off by default. Two schema sources on one page is rarely what you want."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:614
+#: includes/class-llemmy-settings.php:848
 msgid "Active: Organization schema on the front page, Article schema with datePublished and dateModified on posts and pages."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:616
+#: includes/class-llemmy-settings.php:850
 msgid "Off. Turn it on to emit Organization schema on the front page and Article schema on posts and pages."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:622
+#: includes/class-llemmy-settings.php:856
 msgid "AI crawlers in robots.txt"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:631
+#: includes/class-llemmy-settings.php:865
 msgid "Explicitly welcome the major AI crawlers in robots.txt"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:635
+#: includes/class-llemmy-settings.php:869
 msgid "A physical robots.txt file exists on your server, and the server serves it directly. This option has no effect until that file is removed."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:637
+#: includes/class-llemmy-settings.php:871
 msgid "Active: GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and other AI crawlers are explicitly allowed, and your sitemap is referenced."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:639
+#: includes/class-llemmy-settings.php:873
 msgid "Off. WordPress serves its default robots.txt without the AI-crawler rules."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:645
+#: includes/class-llemmy-settings.php:879
 msgid "llms.txt"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:654
+#: includes/class-llemmy-settings.php:888
 msgid "Publish an llms.txt overview of this site"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:658
+#: includes/class-llemmy-settings.php:892
 msgid "A physical llms.txt file exists on your server, and the server serves it directly. The generated one stays out of the way until that file is removed."
 msgstr ""
 
 #. translators: %s: llms.txt URL
-#: includes/class-llemmy-settings.php:664
+#: includes/class-llemmy-settings.php:898
 #, php-format
 msgid "Active: a plain-text markdown overview of your site name, key pages and recent posts. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">View your llms.txt</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:670
+#: includes/class-llemmy-settings.php:904
 msgid "Note: your site uses plain permalinks, which cannot route /llms.txt. Choose any pretty permalink structure under Settings, Permalinks."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:674
+#: includes/class-llemmy-settings.php:908
 msgid "Off until you enable it. llms.txt is a plain-text markdown index some AI tools read to understand a site."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:684
+#: includes/class-llemmy-settings.php:918
 msgid "Save AI readiness"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:708
+#: includes/class-llemmy-settings.php:944
 msgid "AI crawlers and IndexNow"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:710
-msgid "Count the AI bots that read this site, and tell search engines the moment you publish. Both run locally and need no llemmy account."
+#: includes/class-llemmy-settings.php:946
+msgid "Count the AI bots that read this site, and tell search engines the moment you publish. Both are off by default, need no llemmy account, and make no external requests until you enable them here."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:716
+#: includes/class-llemmy-settings.php:952
 msgid "AI crawler visits"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:725
+#: includes/class-llemmy-settings.php:961
 msgid "Track AI crawler visits"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:728
-msgid "Counts requests from known AI bots (GPTBot, ClaudeBot, PerplexityBot and others) by day, bot and path. Bots only: no visitor IPs and no human data are ever stored."
+#: includes/class-llemmy-settings.php:964
+msgid "Counts requests from known AI bots (GPTBot, ClaudeBot, PerplexityBot and others) by day, bot and path, stored locally on your server. Bots only: no visitor IPs and no human data are ever stored. When enabled, a daily job also downloads the published bot IP lists from openai.com so bot hits can be verified as genuine; nothing about your site or visitors is sent."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:730
+#: includes/class-llemmy-settings.php:966
 msgid "View the AI crawlers report"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:736
+#: includes/class-llemmy-settings.php:972
 msgid "IndexNow"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:745
+#: includes/class-llemmy-settings.php:981
 msgid "Ping IndexNow on publish and update"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:748
-msgid "IndexNow tells Bing and other participating engines the moment a post is published, updated or removed, instead of waiting for a recrawl. Bing's index is one of the sources ChatGPT search reads, so faster indexing can mean your content becomes citable sooner."
+#: includes/class-llemmy-settings.php:984
+msgid "When enabled, publishing, updating or unpublishing a post sends that post's URL, your site host and your IndexNow key to api.indexnow.org, which shares it with Bing and the other participating engines so they hear about the change immediately instead of waiting for a recrawl. Bing's index is one of the sources ChatGPT search reads, so faster indexing can mean your content becomes citable sooner. No content and no visitor data are sent."
 msgstr ""
 
 #. translators: %s: key file URL
-#: includes/class-llemmy-settings.php:754
+#: includes/class-llemmy-settings.php:990
 #, php-format
 msgid "Ownership is proven by a key file at <a href=\"%s\" target=\"_blank\" rel=\"noopener\">this URL</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:761
+#: includes/class-llemmy-settings.php:997
 msgid "Note: your site uses plain permalinks, which cannot route the key file. Choose any pretty permalink structure under Settings, Permalinks."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:766
+#: includes/class-llemmy-settings.php:1002
 msgid "Send a test ping"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:774
+#: includes/class-llemmy-settings.php:1010
 msgid "URL"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:775
+#: includes/class-llemmy-settings.php:1011
 msgid "When"
 msgstr ""
 
 #. translators: %s: human time diff
-#: includes/class-llemmy-settings.php:788
+#: includes/class-llemmy-settings.php:1024
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:795
+#: includes/class-llemmy-settings.php:1031
 msgid "no response"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:802
+#: includes/class-llemmy-settings.php:1038
 msgid "Last 10 pings. A 200 or 202 means the notification was accepted; acceptance does not guarantee or time indexing."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:812
+#: includes/class-llemmy-settings.php:1048
 msgid "Save crawler and IndexNow settings"
 msgstr ""
 
@@ -1376,6 +2046,154 @@ msgstr ""
 msgid "Could not read the site home page to check for a tag."
 msgstr ""
 
-#: includes/class-llemmy-tag.php:232
+#: includes/class-llemmy-tag.php:240
 msgid "llemmy: a llemmy tag is already present on your site, so auto-injection is paused to avoid duplicates. Nothing more to do here."
+msgstr ""
+
+#: assets/editor.js:93
+msgid "Enough substance"
+msgstr ""
+
+#. translators: %d: word count
+#: assets/editor.js:94
+#, js-format
+msgid "%d words. Enough for an engine to find a full answer."
+msgstr ""
+
+#. translators: %d: word count
+#: assets/editor.js:95
+#, js-format
+msgid "%d words so far. Very short pages rarely carry a complete answer; aim for 300 or more."
+msgstr ""
+
+#: assets/editor.js:101
+msgid "Answer up front"
+msgstr ""
+
+#: assets/editor.js:102
+msgid "The opening paragraph is short enough to be quoted whole."
+msgstr ""
+
+#: assets/editor.js:104
+msgid "The opening paragraph is long. Lead with a 2 to 3 sentence answer that stands on its own."
+msgstr ""
+
+#: assets/editor.js:105
+msgid "Open with a 2 to 3 sentence answer to the question this page is about."
+msgstr ""
+
+#: assets/editor.js:111
+msgid "Clear sections"
+msgstr ""
+
+#. translators: %d: heading count
+#: assets/editor.js:112
+#, js-format
+msgid "%d subheadings split the page into quotable sections."
+msgstr ""
+
+#: assets/editor.js:113
+msgid "Add at least two subheadings so each section answers one thing."
+msgstr ""
+
+#: assets/editor.js:119
+msgid "A heading phrased as a question"
+msgstr ""
+
+#: assets/editor.js:120
+msgid "At least one subheading matches how people ask AI assistants."
+msgstr ""
+
+#: assets/editor.js:121
+msgid "Phrase one subheading the way a person would ask it, then answer it directly underneath."
+msgstr ""
+
+#: assets/editor.js:127
+msgid "A list or table"
+msgstr ""
+
+#: assets/editor.js:128
+msgid "Steps, options or figures are set out in a list or table."
+msgstr ""
+
+#: assets/editor.js:129
+msgid "Put steps, options or figures in a list or table. They are easy to lift into an answer."
+msgstr ""
+
+#: assets/editor.js:135
+msgid "Links to a source"
+msgstr ""
+
+#: assets/editor.js:136
+msgid "The page links out, so its claims can be checked."
+msgstr ""
+
+#: assets/editor.js:137
+msgid "Link to at least one outside source for a fact or figure you state."
+msgstr ""
+
+#: assets/editor.js:143
+msgid "Images described"
+msgstr ""
+
+#: assets/editor.js:144
+msgid "Every image has alt text."
+msgstr ""
+
+#: assets/editor.js:144
+msgid "No images to describe."
+msgstr ""
+
+#. translators: %d: image count
+#: assets/editor.js:145
+#, js-format
+msgid "%d image(s) have no alt text. Describe what each one shows."
+msgstr ""
+
+#: assets/editor.js:151
+msgid "Recently updated"
+msgstr ""
+
+#: assets/editor.js:152
+msgid "Not published yet. It will carry today's date."
+msgstr ""
+
+#: assets/editor.js:152
+msgid "Updated within the last year."
+msgstr ""
+
+#: assets/editor.js:153
+msgid "Last updated over a year ago. Review the facts and republish with what changed."
+msgstr ""
+
+#. translators: %d: score
+#: assets/editor.js:172
+#, js-format
+msgid "AI readability: %d out of 100"
+msgstr ""
+
+#: assets/editor.js:217
+msgid "Start writing and this updates as you go."
+msgstr ""
+
+#: assets/editor.js:219
+msgid "Easy for AI to read and quote."
+msgstr ""
+
+#. translators: %d: number of suggestions
+#: assets/editor.js:220
+#, js-format
+msgid "%d things would make this easier to quote."
+msgstr ""
+
+#: assets/editor.js:224
+msgid "llemmy: AI readability"
+msgstr ""
+
+#: assets/editor.js:251
+msgid "Checked in your browser as you type. Clear structure makes a page easier to quote; being cited also depends on what other sites say about you."
+msgstr ""
+
+#: assets/editor.js:258
+msgid "See which questions AI is asked about your brand"
 msgstr ""
