@@ -2,35 +2,35 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-12T19:00:29+00:00\n"
-"Project-Id-Version: llemmy - AI Visibility, GEO & AI Traffic Analytics 0.16.0\n"
+"Project-Id-Version: llemmy - AI Visibility, GEO & AI Traffic Analytics 0.17.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/llemmy\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-14T18:45:19+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: llemmy\n"
-"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: llemmy.php:3
+#: llemmy.php
 msgid "llemmy - AI Visibility, GEO & AI Traffic Analytics"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: llemmy.php:4
+#: llemmy.php
 msgid "https://llemmy.com/features/wordpress"
 msgstr ""
 
 #. Description of the plugin
-#: llemmy.php:5
+#: llemmy.php
 msgid "See how ChatGPT, Claude, Perplexity and Google AI talk about your brand, measure your AI traffic, and turn visibility gaps into WordPress content."
 msgstr ""
 
 #. Author of the plugin
-#: llemmy.php:9
+#: llemmy.php
 #: includes/class-llemmy-network.php:96
 #: includes/class-llemmy-plugin.php:281
 #: includes/class-llemmy-plugin.php:282
@@ -38,7 +38,7 @@ msgid "llemmy"
 msgstr ""
 
 #. Author URI of the plugin
-#: llemmy.php:10
+#: llemmy.php
 msgid "https://llemmy.com"
 msgstr ""
 
@@ -197,7 +197,7 @@ msgstr ""
 #: includes/class-llemmy-content-studio.php:32
 #: includes/class-llemmy-crawlers.php:1121
 #: includes/class-llemmy-network.php:280
-#: includes/class-llemmy-settings.php:505
+#: includes/class-llemmy-settings.php:625
 msgid "You do not have permission to view this page."
 msgstr ""
 
@@ -338,7 +338,7 @@ msgstr ""
 
 #: includes/class-llemmy-admin.php:222
 #: includes/class-llemmy-plugin.php:517
-#: includes/class-llemmy-settings.php:817
+#: includes/class-llemmy-settings.php:941
 msgid "AI readiness"
 msgstr ""
 
@@ -992,7 +992,7 @@ msgid "Site"
 msgstr ""
 
 #: includes/class-llemmy-network.php:345
-#: includes/class-llemmy-settings.php:1012
+#: includes/class-llemmy-settings.php:1136
 msgid "Status"
 msgstr ""
 
@@ -1011,7 +1011,7 @@ msgid "AI crawlers (7d)"
 msgstr ""
 
 #: includes/class-llemmy-network.php:349
-#: includes/class-llemmy-settings.php:654
+#: includes/class-llemmy-settings.php:778
 msgid "Managed by"
 msgstr ""
 
@@ -1084,7 +1084,7 @@ msgstr ""
 
 #: includes/class-llemmy-plugin.php:329
 #: includes/class-llemmy-plugin.php:375
-#: includes/class-llemmy-settings.php:539
+#: includes/class-llemmy-settings.php:659
 msgid "Settings"
 msgstr ""
 
@@ -1734,311 +1734,315 @@ msgstr ""
 msgid "No thanks"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:543
+#: includes/class-llemmy-settings.php:663
 msgid "Connect this site to llemmy to install the AI-traffic tag and surface your GEO analytics in wp-admin."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:547
+#: includes/class-llemmy-settings.php:667
+msgid "Your llemmy API key is saved without encryption, because this server has no encryption library available. Ask your host to enable the PHP sodium extension, then save your settings again to encrypt it."
+msgstr ""
+
+#: includes/class-llemmy-settings.php:671
 msgid "Connected to llemmy. Your AI-traffic tag is installed and your GEO analytics are loading."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:552
+#: includes/class-llemmy-settings.php:676
 msgid "Connected your key, but your llemmy account has no project yet. Create one in llemmy, then reconnect."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:556
+#: includes/class-llemmy-settings.php:680
 msgid "Connected. Your account has several projects and none matched this site, so choose which one this site reports into below, then Save changes."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:558
+#: includes/class-llemmy-settings.php:682
 msgid "That connect link expired before it completed. Please try connecting again."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:560
+#: includes/class-llemmy-settings.php:684
 msgid "The connection could not be verified. Please try connecting again."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:567
+#: includes/class-llemmy-settings.php:691
 msgid "Connection"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:570
+#: includes/class-llemmy-settings.php:694
 msgid "Connecting is free: analytics, the AI-traffic tag, content opportunities and a couple of free content briefs are included with a free llemmy account. Unlimited briefs, WordPress drafts and Campaigns effectiveness tracking need a paid plan."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:576
+#: includes/class-llemmy-settings.php:700
 msgid "Connect to llemmy"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:580
+#: includes/class-llemmy-settings.php:704
 msgid "One click: sign in or create a free account, approve, and you are connected. No API key to paste, no WordPress Application Password needed."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:584
+#: includes/class-llemmy-settings.php:708
 msgid "Prefer to paste a key?"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:585
+#: includes/class-llemmy-settings.php:709
 msgid "Enter it manually below instead."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:593
+#: includes/class-llemmy-settings.php:717
 msgid "API key"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:601
+#: includes/class-llemmy-settings.php:725
 msgid "Key stored. Leave blank to keep it."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:601
+#: includes/class-llemmy-settings.php:725
 msgid "Paste your llemmy API key"
 msgstr ""
 
 #. translators: %s: masked key hint
-#: includes/class-llemmy-settings.php:609
+#: includes/class-llemmy-settings.php:733
 #, php-format
 msgid "Connected. Stored key: %s"
 msgstr ""
 
 #. translators: %s: settings/keys URL
-#: includes/class-llemmy-settings.php:621
+#: includes/class-llemmy-settings.php:745
 #, php-format
 msgid "Create a key in your llemmy account under Settings then API Keys. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Open llemmy</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:632
+#: includes/class-llemmy-settings.php:756
 msgid "Project"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:641
+#: includes/class-llemmy-settings.php:765
 msgid "Test your key to load projects"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:645
+#: includes/class-llemmy-settings.php:769
 msgid "Test key and load projects"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:648
+#: includes/class-llemmy-settings.php:772
 msgid "Choose which llemmy project this site reports into. Agencies: give each client site its own project so its data stays separate."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:662
+#: includes/class-llemmy-settings.php:786
 msgid "Your agency name (optional)"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:665
+#: includes/class-llemmy-settings.php:789
 msgid "Optional. For agencies and consultants: shows a small \"Site managed by\" note on the llemmy dashboard in wp-admin. Leave blank to hide it."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:671
+#: includes/class-llemmy-settings.php:795
 msgid "Plan"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:678
+#: includes/class-llemmy-settings.php:802
 msgid "Content generation and Campaigns effectiveness tracking are included on your plan."
 msgstr ""
 
 #. translators: %s: pricing URL
-#: includes/class-llemmy-settings.php:684
+#: includes/class-llemmy-settings.php:808
 #, php-format
 msgid "The free plan includes analytics and content opportunities. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Upgrade</a> to generate briefs and drafts, track campaign effectiveness, and remove the badge."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:695
+#: includes/class-llemmy-settings.php:819
 msgid "AI-traffic tag"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:704
+#: includes/class-llemmy-settings.php:828
 msgid "Auto-install the llemmy AI-traffic tag on this site"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:707
+#: includes/class-llemmy-settings.php:831
 msgid "The tag is only injected when it is not already present on your site. It carries a public site token, never your secret API key."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:712
+#: includes/class-llemmy-settings.php:836
 msgid "Powered by llemmy badge"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:721
+#: includes/class-llemmy-settings.php:845
 msgid "Show an 'AI visibility by llemmy' badge in the site footer"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:724
+#: includes/class-llemmy-settings.php:848
 msgid "Off by default and entirely optional on every plan. If you check this box, a small \"AI visibility by llemmy\" link is added to your site footer. Nothing is shown on your site unless you enable it here."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:746
+#: includes/class-llemmy-settings.php:870
 msgid "Advanced (self-hosted llemmy)"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:751
+#: includes/class-llemmy-settings.php:875
 msgid "llemmy base URL"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:762
+#: includes/class-llemmy-settings.php:886
 msgid "Only change this if you run your own llemmy instance. Everyone else should leave it alone."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:773
+#: includes/class-llemmy-settings.php:897
 msgid "Save and connect"
 msgstr ""
 
 #. translators: %s: pricing URL
-#: includes/class-llemmy-settings.php:788
+#: includes/class-llemmy-settings.php:912
 #, php-format
 msgid "Connect, analytics, and content opportunities are free. Generating briefs and drafts and Campaigns effectiveness tracking need a paid plan. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">See plans</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:819
+#: includes/class-llemmy-settings.php:943
 msgid "Make this site easier for AI engines to read and cite. Everything here runs locally, is free, and needs no llemmy account."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:825
+#: includes/class-llemmy-settings.php:949
 msgid "JSON-LD schema"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:834
+#: includes/class-llemmy-settings.php:958
 msgid "Add Organization and Article schema to this site"
 msgstr ""
 
 #. translators: %s: name of the active SEO plugin
-#: includes/class-llemmy-settings.php:842
+#: includes/class-llemmy-settings.php:966
 #, php-format
 msgid "Schema markup is handled by %s, so llemmy leaves this off by default. Two schema sources on one page is rarely what you want."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:848
+#: includes/class-llemmy-settings.php:972
 msgid "Active: Organization schema on the front page, Article schema with datePublished and dateModified on posts and pages."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:850
+#: includes/class-llemmy-settings.php:974
 msgid "Off. Turn it on to emit Organization schema on the front page and Article schema on posts and pages."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:856
+#: includes/class-llemmy-settings.php:980
 msgid "AI crawlers in robots.txt"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:865
+#: includes/class-llemmy-settings.php:989
 msgid "Explicitly welcome the major AI crawlers in robots.txt"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:869
+#: includes/class-llemmy-settings.php:993
 msgid "A physical robots.txt file exists on your server, and the server serves it directly. This option has no effect until that file is removed."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:871
+#: includes/class-llemmy-settings.php:995
 msgid "Active: GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and other AI crawlers are explicitly allowed, and your sitemap is referenced."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:873
+#: includes/class-llemmy-settings.php:997
 msgid "Off. WordPress serves its default robots.txt without the AI-crawler rules."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:879
+#: includes/class-llemmy-settings.php:1003
 msgid "llms.txt"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:888
+#: includes/class-llemmy-settings.php:1012
 msgid "Publish an llms.txt overview of this site"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:892
+#: includes/class-llemmy-settings.php:1016
 msgid "A physical llms.txt file exists on your server, and the server serves it directly. The generated one stays out of the way until that file is removed."
 msgstr ""
 
 #. translators: %s: llms.txt URL
-#: includes/class-llemmy-settings.php:898
+#: includes/class-llemmy-settings.php:1022
 #, php-format
 msgid "Active: a plain-text markdown overview of your site name, key pages and recent posts. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">View your llms.txt</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:904
+#: includes/class-llemmy-settings.php:1028
 msgid "Note: your site uses plain permalinks, which cannot route /llms.txt. Choose any pretty permalink structure under Settings, Permalinks."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:908
+#: includes/class-llemmy-settings.php:1032
 msgid "Off until you enable it. llms.txt is a plain-text markdown index some AI tools read to understand a site."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:918
+#: includes/class-llemmy-settings.php:1042
 msgid "Save AI readiness"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:944
+#: includes/class-llemmy-settings.php:1068
 msgid "AI crawlers and IndexNow"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:946
+#: includes/class-llemmy-settings.php:1070
 msgid "Count the AI bots that read this site, and tell search engines the moment you publish. Both are off by default, need no llemmy account, and make no external requests until you enable them here."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:952
+#: includes/class-llemmy-settings.php:1076
 msgid "AI crawler visits"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:961
+#: includes/class-llemmy-settings.php:1085
 msgid "Track AI crawler visits"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:964
+#: includes/class-llemmy-settings.php:1088
 msgid "Counts requests from known AI bots (GPTBot, ClaudeBot, PerplexityBot and others) by day, bot and path, stored locally on your server. Bots only: no visitor IPs and no human data are ever stored. When enabled, a daily job also downloads the published bot IP lists from openai.com so bot hits can be verified as genuine; nothing about your site or visitors is sent."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:966
+#: includes/class-llemmy-settings.php:1090
 msgid "View the AI crawlers report"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:972
+#: includes/class-llemmy-settings.php:1096
 msgid "IndexNow"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:981
+#: includes/class-llemmy-settings.php:1105
 msgid "Ping IndexNow on publish and update"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:984
+#: includes/class-llemmy-settings.php:1108
 msgid "When enabled, publishing, updating or unpublishing a post sends that post's URL, your site host and your IndexNow key to api.indexnow.org, which shares it with Bing and the other participating engines so they hear about the change immediately instead of waiting for a recrawl. Bing's index is one of the sources ChatGPT search reads, so faster indexing can mean your content becomes citable sooner. No content and no visitor data are sent."
 msgstr ""
 
 #. translators: %s: key file URL
-#: includes/class-llemmy-settings.php:990
+#: includes/class-llemmy-settings.php:1114
 #, php-format
 msgid "Ownership is proven by a key file at <a href=\"%s\" target=\"_blank\" rel=\"noopener\">this URL</a>."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:997
+#: includes/class-llemmy-settings.php:1121
 msgid "Note: your site uses plain permalinks, which cannot route the key file. Choose any pretty permalink structure under Settings, Permalinks."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:1002
+#: includes/class-llemmy-settings.php:1126
 msgid "Send a test ping"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:1010
+#: includes/class-llemmy-settings.php:1134
 msgid "URL"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:1011
+#: includes/class-llemmy-settings.php:1135
 msgid "When"
 msgstr ""
 
 #. translators: %s: human time diff
-#: includes/class-llemmy-settings.php:1024
+#: includes/class-llemmy-settings.php:1148
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:1031
+#: includes/class-llemmy-settings.php:1155
 msgid "no response"
 msgstr ""
 
-#: includes/class-llemmy-settings.php:1038
+#: includes/class-llemmy-settings.php:1162
 msgid "Last 10 pings. A 200 or 202 means the notification was accepted; acceptance does not guarantee or time indexing."
 msgstr ""
 
-#: includes/class-llemmy-settings.php:1048
+#: includes/class-llemmy-settings.php:1172
 msgid "Save crawler and IndexNow settings"
 msgstr ""
 

@@ -32,7 +32,7 @@ class Llemmy_Settings {
 	const KEY_OPTION = 'llemmy_api_key';
 
 	/**
-	 * Flag option: 1 when the API key is stored as plaintext (no openssl).
+	 * Flag option: 1 when the API key is stored as plaintext (no encryption available).
 	 *
 	 * @var string
 	 */
@@ -46,7 +46,7 @@ class Llemmy_Settings {
 	const DEFAULT_BASE_URL = 'https://llemmy.com';
 
 	/**
-	 * Cipher used for at-rest encryption.
+	 * Cipher of the legacy v1 at-rest format (read-only since 0.17.0).
 	 *
 	 * @var string
 	 */
@@ -221,6 +221,10 @@ class Llemmy_Settings {
 	/**
 	 * Derive a 32-byte encryption key from the WordPress auth salt.
 	 *
+	 * This is the key used by the original "v1" (AES-256-CBC) format. It is
+	 * kept only so keys saved by older versions can still be read and moved
+	 * to the current format.
+	 *
 	 * @return string|false Binary key, or false when salts are unusable.
 	 */
 	private static function derive_key() {
@@ -236,7 +240,38 @@ class Llemmy_Settings {
 	}
 
 	/**
-	 * Whether we can encrypt at rest (openssl present + usable salt).
+	 * Derive the 32-byte key for the current "v2" format.
+	 *
+	 * Separate from the v1 key (different label) so the two formats never
+	 * share key material.
+	 *
+	 * @return string|false Binary key, or false when salts are unusable.
+	 */
+	private static function derive_box_key() {
+		if ( ! function_exists( 'wp_salt' ) ) {
+			return false;
+		}
+		$salt = wp_salt( 'auth' );
+		if ( empty( $salt ) ) {
+			return false;
+		}
+		return hash_hmac( 'sha256', 'llemmy-api-key-v2', $salt, true );
+	}
+
+	/**
+	 * Whether authenticated encryption is available (libsodium, bundled with
+	 * WordPress since 5.2, plus a usable salt).
+	 *
+	 * @return bool
+	 */
+	private static function can_box() {
+		return function_exists( 'sodium_crypto_secretbox' )
+			&& function_exists( 'sodium_crypto_secretbox_open' )
+			&& false !== self::derive_box_key();
+	}
+
+	/**
+	 * Whether the legacy v1 format can be read (openssl present + usable salt).
 	 *
 	 * @return bool
 	 */
@@ -249,8 +284,11 @@ class Llemmy_Settings {
 	/**
 	 * Store the secret API key.
 	 *
-	 * Encrypts at rest with AES-256-CBC when openssl + salts are available,
-	 * otherwise stores raw in a non-autoloaded option and flags it plaintext.
+	 * Encrypts at rest with authenticated encryption (XSalsa20-Poly1305 via
+	 * libsodium) keyed from the site's salts, so a tampered or truncated value
+	 * is rejected instead of being decrypted into garbage. If that is not
+	 * available the key is stored raw in a non-autoloaded option and flagged,
+	 * and the settings screen says so.
 	 * Passing an empty string clears the stored key.
 	 *
 	 * @param string $api_key The secret key. Empty string clears it.
@@ -265,19 +303,19 @@ class Llemmy_Settings {
 			return;
 		}
 
-		if ( self::can_encrypt() ) {
-			$key    = self::derive_key();
-			$iv_len = openssl_cipher_iv_length( self::CIPHER );
-			$iv     = openssl_random_pseudo_bytes( $iv_len );
-			$cipher = openssl_encrypt( $api_key, self::CIPHER, $key, OPENSSL_RAW_DATA, $iv );
-
-			if ( false !== $cipher ) {
-				// Store iv + ciphertext together, base64-encoded, versioned.
-				$payload = 'v1:' . base64_encode( $iv . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- binary AES payload for at-rest key storage, not obfuscation.
+		if ( self::can_box() ) {
+			try {
+				$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+				$box   = sodium_crypto_secretbox( $api_key, $nonce, self::derive_box_key() );
+				// Store nonce + box together, base64-encoded, versioned.
+				$payload = 'v2:' . base64_encode( $nonce . $box ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- binary payload for at-rest key storage, not obfuscation.
 				// Non-autoloaded so it is not loaded on every page.
 				update_option( self::KEY_OPTION, $payload, false );
 				delete_option( self::KEY_PLAIN_FLAG );
 				return;
+			} catch ( Exception $e ) {
+				// Fall through to the plaintext fallback below.
+				unset( $e );
 			}
 		}
 
@@ -289,6 +327,11 @@ class Llemmy_Settings {
 	/**
 	 * Retrieve the decrypted secret API key.
 	 *
+	 * Reads the current v2 format, and still reads keys saved by older
+	 * versions (v1, or the plaintext fallback). An older key is re-saved in
+	 * the current format the first time it is read, so sites upgrade
+	 * themselves without the owner re-entering anything.
+	 *
 	 * @return string Empty string when not set or undecryptable.
 	 */
 	public static function get_api_key() {
@@ -299,15 +342,61 @@ class Llemmy_Settings {
 
 		$is_plain = (int) get_option( self::KEY_PLAIN_FLAG, 0 );
 		if ( 1 === $is_plain ) {
+			self::maybe_upgrade_storage( $stored );
 			return $stored;
 		}
 
-		// Encrypted payload path.
-		if ( 0 !== strpos( $stored, 'v1:' ) || ! self::can_encrypt() ) {
-			// Unexpected format or cannot decrypt: treat as unusable.
-			return '';
+		if ( 0 === strpos( $stored, 'v2:' ) ) {
+			return self::open_v2( $stored );
 		}
 
+		if ( 0 === strpos( $stored, 'v1:' ) ) {
+			$plain = self::open_v1( $stored );
+			if ( '' !== $plain ) {
+				self::maybe_upgrade_storage( $plain );
+			}
+			return $plain;
+		}
+
+		// Unexpected format: treat as unusable.
+		return '';
+	}
+
+	/**
+	 * Decrypt a v2 (authenticated) payload.
+	 *
+	 * @param string $stored The stored option value, including the prefix.
+	 * @return string Empty string when it cannot be opened.
+	 */
+	private static function open_v2( $stored ) {
+		if ( ! self::can_box() ) {
+			return '';
+		}
+		$raw = base64_decode( substr( $stored, 3 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- binary payload for at-rest key storage, not obfuscation.
+		if ( false === $raw || strlen( $raw ) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ) {
+			return '';
+		}
+		$nonce = substr( $raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+		$box   = substr( $raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+		try {
+			$plain = sodium_crypto_secretbox_open( $box, $nonce, self::derive_box_key() );
+		} catch ( Exception $e ) {
+			unset( $e );
+			return '';
+		}
+		return ( false === $plain ) ? '' : $plain;
+	}
+
+	/**
+	 * Decrypt a legacy v1 (AES-256-CBC) payload saved by 0.16.0 or earlier.
+	 *
+	 * @param string $stored The stored option value, including the prefix.
+	 * @return string Empty string when it cannot be opened.
+	 */
+	private static function open_v1( $stored ) {
+		if ( ! self::can_encrypt() ) {
+			return '';
+		}
 		$raw = base64_decode( substr( $stored, 3 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- binary AES payload for at-rest key storage, not obfuscation.
 		if ( false === $raw ) {
 			return '';
@@ -324,6 +413,37 @@ class Llemmy_Settings {
 
 		$plain = openssl_decrypt( $cipher, self::CIPHER, $key, OPENSSL_RAW_DATA, $iv );
 		return ( false === $plain ) ? '' : $plain;
+	}
+
+	/**
+	 * Re-save a key read from an older format in the current one.
+	 *
+	 * Runs at most once per request, and only when authenticated encryption
+	 * is available, so a site that cannot encrypt is left exactly as it was.
+	 *
+	 * @param string $plain The decrypted key.
+	 * @return void
+	 */
+	private static function maybe_upgrade_storage( $plain ) {
+		static $tried = false;
+		if ( $tried || ! self::can_box() ) {
+			return;
+		}
+		$tried = true;
+		self::set_api_key( $plain );
+	}
+
+	/**
+	 * Is the stored API key sitting in the database unencrypted?
+	 *
+	 * True only on a server where encryption is unavailable. The settings
+	 * screen uses this to tell the site owner.
+	 *
+	 * @return bool
+	 */
+	public static function is_key_plaintext() {
+		$stored = get_option( self::KEY_OPTION, '' );
+		return is_string( $stored ) && '' !== $stored && 1 === (int) get_option( self::KEY_PLAIN_FLAG, 0 );
 	}
 
 	/**
@@ -542,6 +662,10 @@ class Llemmy_Settings {
 			<p class="llemmy-subtitle">
 				<?php echo esc_html__( 'Connect this site to llemmy to install the AI-traffic tag and surface your GEO analytics in wp-admin.', 'llemmy' ); ?>
 			</p>
+
+			<?php if ( self::is_key_plaintext() ) : ?>
+				<div class="notice notice-warning"><p><?php echo esc_html__( 'Your llemmy API key is saved without encryption, because this server has no encryption library available. Ask your host to enable the PHP sodium extension, then save your settings again to encrypt it.', 'llemmy' ); ?></p></div>
+			<?php endif; ?>
 
 			<?php if ( $just_connected ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html__( 'Connected to llemmy. Your AI-traffic tag is installed and your GEO analytics are loading.', 'llemmy' ); ?></p></div>

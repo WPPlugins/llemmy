@@ -4,7 +4,7 @@ Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.16.0
+Stable tag: 0.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,6 +166,10 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 
 == Changelog ==
 
+= 0.17.0 =
+* Security: your llemmy API key is now stored with authenticated encryption (libsodium, which ships with WordPress). A stored key that has been altered or damaged is rejected instead of being used. Keys saved by earlier versions keep working and are moved to the new format automatically the first time they are read, so there is nothing to re-enter.
+* If a server has no encryption library available, the settings screen now says plainly that the key is saved without encryption and how to fix it.
+
 = 0.16.0 =
 * New: an "AI readability" panel in the block editor. As you write a post or page, it scores how easy the content is for an AI engine to read and quote, and lists what would help: a direct answer up front, clear sections, a heading phrased as a question, a list or table, a link to a source, described images and a recent update. It runs entirely in your browser, sends nothing anywhere and needs no llemmy account.
 * The first-run dashboard now shows what the one-click fixes are worth ("2 one-click fixes take this site from 55 to 75"), colours the score ring by grade and makes the fix buttons stand out.
@@ -269,6 +273,9 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 * In-editor content brief generation on posts and pages, display and copy only.
 
 == Upgrade Notice ==
+
+= 0.17.0 =
+Stronger protection for your stored llemmy API key. Existing keys are upgraded automatically. Recommended for all sites.
 
 = 0.16.0 =
 Adds a live AI readability panel in the block editor and several hardening fixes. Recommended for all sites.
