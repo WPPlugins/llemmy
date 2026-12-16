@@ -428,13 +428,18 @@ class Llemmy_Ajax {
 		$indexnow = '1' === $this->post_text( 'indexnow' );
 
 		$indexnow_was = Llemmy_Settings::is_indexnow_enabled();
+		$ping         = '1' === $this->post_text( 'install_ping' );
+		$ping_was     = Llemmy_Settings::is_install_ping_enabled();
 
 		Llemmy_Settings::update(
 			array(
 				'crawler_tracking' => $crawlers,
 				'indexnow_enabled' => $indexnow,
+				'install_ping'     => $ping,
 			)
 		);
+
+		Llemmy_Ping::apply( $ping, $ping_was );
 
 		if ( $indexnow ) {
 			// ensure_key() schedules a rewrite flush when it mints a new key;

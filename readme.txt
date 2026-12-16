@@ -4,7 +4,7 @@ Tags: ai visibility, geo, generative engine optimization, ai seo, chatgpt
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.17.0
+Stable tag: 0.18.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,13 +46,14 @@ You need a llemmy account and an API key. Connecting, analytics and content oppo
 
 == External services ==
 
-**The plugin makes no external requests at all until you take one of two explicit actions:** (1) connect a llemmy account (the service this plugin is a client for), or (2) enable one of the two clearly labelled opt-in integrations (IndexNow, AI crawler tracking) on the settings screen. There is no telemetry, no usage tracking, no phoning home: fresh install with no connection and default settings = zero network requests. The plugin does not use Google Analytics or any other analytics in wp-admin.
+**The plugin makes no external requests at all until you take one of two explicit actions:** (1) connect a llemmy account (the service this plugin is a client for), or (2) enable one of the three clearly labelled opt-in settings (IndexNow, AI crawler tracking, anonymous install count) on the settings screen. Nothing is sent without your action: fresh install with no connection and default settings = zero network requests. The only usage reporting is the anonymous install count described below, and it is off unless you tick it. The plugin does not use Google Analytics or any other analytics in wp-admin.
 
 This plugin connects to llemmy (https://llemmy.com), a GEO intelligence service, or to your own self-hosted llemmy instance if you change the base URL in settings. A llemmy account and API key are required for the llemmy features to function; connecting is your action and your consent.
 
 What is sent, and when:
 
-* **wp-admin screens:** server-side API calls to your configured llemmy instance, authenticated with your API key. Requests carry your selected llemmy project id and, for citation reports, this site's domain.
+* **wp-admin screens:** server-side API calls to your configured llemmy instance, authenticated with your API key. Requests carry your selected llemmy project id and, for citation reports, this site's domain. Every request also identifies itself with the plugin version and this site's address, which llemmy uses to count how many sites have connected the plugin.
+* **Anonymous install count (opt-in, off by default):** only if you tick "Share an anonymous install count" on the settings screen, the plugin sends four values to https://llemmy.com/api/v2/plugin/ping, once when you tick it and then once a week: a random id generated on your site for this purpose, the plugin version, your WordPress version and your PHP version. It does not send your domain, site name, account, content or any visitor data, and it works without a llemmy account. Unticking the box stops the requests and deletes the id.
 * **Site registration:** when you connect, the plugin registers this site's domain with llemmy to create the public site token used by the AI-traffic tag.
 * **AI-traffic tag:** when enabled, visitors' browsers load the tag script from your llemmy instance and it reports page-view beacons (page URL, referrer, user agent) so AI-referral sessions can be counted. It sends no WordPress user accounts and nothing from your database.
 * **Content briefs and drafts (paid):** when you generate a brief, the opportunity title, topic and keywords, and from the post editor the post title and URL, are sent to llemmy to produce the brief.
@@ -126,7 +127,7 @@ One small, unobtrusive "AI visibility by llemmy" link that can appear in your si
 
 = Does the plugin track me, or phone home? =
 
-No. A fresh install makes zero network requests: the plugin has no telemetry, no usage tracking, and does not use Google Analytics or any analytics in wp-admin. It only ever talks to (a) the llemmy service after you connect your account, and (b) IndexNow and OpenAI's published bot-IP lists, each only after you explicitly enable its off-by-default toggle in settings, where the exact request is disclosed. Upgrade notices appear only inside the plugin's own screens, and the one first-run connect notice is dismissible and confined to the Dashboard and Plugins screens.
+Not unless you ask it to. A fresh install makes zero network requests, and the plugin does not use Google Analytics or any analytics in wp-admin. It only ever talks to (a) the llemmy service after you connect your account, (b) IndexNow and OpenAI's published bot-IP lists, each only after you explicitly enable its off-by-default toggle in settings, where the exact request is disclosed, and (c) llemmy.com for an anonymous install count, only if you tick that off-by-default box. The install count sends a random id and three version numbers (plugin, WordPress, PHP) once a week: no domain, no account, no content, no visitor data. When you connect a llemmy account, llemmy also counts your site as a connected install. Upgrade notices appear only inside the plugin's own screens, and the one first-run connect notice is dismissible and confined to the Dashboard and Plugins screens.
 
 = Does llemmy track my visitors' IPs? =
 
@@ -165,6 +166,10 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 9. The AI readability panel in the block editor: a live score and checklist for the post you are writing, no account needed.
 
 == Changelog ==
+
+= 0.18.0 =
+* New, optional: "Share an anonymous install count" on the settings screen. Off by default. If you tick it, the plugin sends llemmy.com a random id and three version numbers (plugin, WordPress, PHP) once a week so we can see how many sites run the plugin. No domain, account, content or visitor data. Untick to stop and delete the id.
+* The External services section now states that requests from a connected site identify the plugin version and site address.
 
 = 0.17.0 =
 * Security: your llemmy API key is now stored with authenticated encryption (libsodium, which ships with WordPress). A stored key that has been altered or damaged is rejected instead of being used. Keys saved by earlier versions keep working and are moved to the new format automatically the first time they are read, so there is nothing to re-enter.
@@ -273,6 +278,9 @@ Yes. Fill in the optional "Managed by" field on the settings screen and a small 
 * In-editor content brief generation on posts and pages, display and copy only.
 
 == Upgrade Notice ==
+
+= 0.18.0 =
+Adds an optional, off-by-default anonymous install count. Nothing new is sent unless you tick the box in settings.
 
 = 0.17.0 =
 Stronger protection for your stored llemmy API key. Existing keys are upgraded automatically. Recommended for all sites.

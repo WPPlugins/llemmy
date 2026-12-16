@@ -179,6 +179,8 @@ class Llemmy_Plugin {
 		// AI-crawler telemetry (bots only) + IndexNow pings. Both are OFF by
 		// default and make no external requests until the admin opts in.
 		$this->crawlers->register();
+		// Anonymous install count: opt-in, OFF by default, inert until ticked.
+		( new Llemmy_Ping() )->register();
 		$this->indexnow->register();
 
 		// WordPress Abilities API + MCP tools (self-guards; inert on WP < 6.9).

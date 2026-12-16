@@ -34,6 +34,7 @@ $llemmy_options = array(
 	'llemmy_indexnow_key',       // IndexNow site key.
 	'llemmy_indexnow_log',       // last-10 IndexNow pings.
 	'llemmy_first_connected_at', // timestamp of the first successful connect (review-ask timer).
+	'llemmy_install_id',         // random id for the opt-in anonymous install count.
 	'llemmy_review_dismissed',   // flag: the review ask was dismissed forever.
 );
 
@@ -50,6 +51,7 @@ function llemmy_uninstall_site_extras() {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}llemmy_crawler_hits" );
 
 	wp_clear_scheduled_hook( 'llemmy_crawlers_daily' );
+	wp_clear_scheduled_hook( 'llemmy_install_ping_weekly' );
 }
 
 foreach ( $llemmy_options as $llemmy_option ) {

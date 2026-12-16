@@ -1255,6 +1255,7 @@
 		var statusEl = $( '#llemmy-crawlers-status' );
 		var crawlersToggle = $( '#llemmy-crawler-tracking' );
 		var indexnowToggle = $( '#llemmy-indexnow-enabled' );
+		var pingToggle = $( '#llemmy-install-ping' );
 		var testBtn = $( '#llemmy-indexnow-test' );
 		var testStatus = $( '#llemmy-indexnow-test-status' );
 
@@ -1263,7 +1264,8 @@
 			saveBtn.disabled = true;
 			ajax( 'llemmy_save_crawlers', {
 				crawler_tracking: ( crawlersToggle && crawlersToggle.checked ) ? '1' : '0',
-				indexnow: ( indexnowToggle && indexnowToggle.checked ) ? '1' : '0'
+				indexnow: ( indexnowToggle && indexnowToggle.checked ) ? '1' : '0',
+				install_ping: ( pingToggle && pingToggle.checked ) ? '1' : '0'
 			} ).then( function ( res ) {
 				saveBtn.disabled = false;
 				if ( ! res || ! res.success ) {

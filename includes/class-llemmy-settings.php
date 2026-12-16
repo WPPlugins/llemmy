@@ -84,6 +84,10 @@ class Llemmy_Settings {
 			// api.indexnow.org is an external request, so per WordPress.org
 			// guidelines 7/9 it must be an explicit opt-in.
 			'indexnow_enabled' => false,
+			// Anonymous install count (see Llemmy_Ping). OFF by default: it
+			// is an external request, so per WordPress.org guidelines 7/9 it
+			// must be an explicit opt-in.
+			'install_ping'     => false,
 		);
 		$stored   = get_option( self::OPTION, array() );
 		if ( ! is_array( $stored ) ) {
@@ -210,6 +214,15 @@ class Llemmy_Settings {
 	 */
 	public static function is_indexnow_enabled() {
 		return (bool) self::get( 'indexnow_enabled', false );
+	}
+
+	/**
+	 * Has the admin opted in to the anonymous install count? OFF by default.
+	 *
+	 * @return bool
+	 */
+	public static function is_install_ping_enabled() {
+		return (bool) self::get( 'install_ping', false );
 	}
 
 	/*
@@ -1059,19 +1072,37 @@ class Llemmy_Settings {
 	private static function render_crawlers_indexnow_card() {
 		$crawlers_on  = self::is_crawler_tracking_enabled();
 		$indexnow_on  = self::is_indexnow_enabled();
+		$ping_on      = self::is_install_ping_enabled();
 		$key_location = Llemmy_Indexnow::key_location();
 		$pings        = Llemmy_Indexnow::recent_pings();
 		$crawlers_url = admin_url( 'admin.php?page=' . Llemmy_Plugin::MENU_CRAWLERS );
 		$pretty_links = (bool) get_option( 'permalink_structure' );
 		?>
 		<div class="llemmy-card" id="llemmy-crawlers-card">
-			<h2><?php echo esc_html__( 'AI crawlers and IndexNow', 'llemmy' ); ?></h2>
+			<h2><?php echo esc_html__( 'AI crawlers, IndexNow and install count', 'llemmy' ); ?></h2>
 			<p class="description">
-				<?php echo esc_html__( 'Count the AI bots that read this site, and tell search engines the moment you publish. Both are off by default, need no llemmy account, and make no external requests until you enable them here.', 'llemmy' ); ?>
+				<?php echo esc_html__( 'Count the AI bots that read this site, and tell search engines the moment you publish. Everything here is off by default, needs no llemmy account, and makes no external requests until you enable it.', 'llemmy' ); ?>
 			</p>
 
 			<table class="form-table" role="presentation">
 				<tbody>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Help llemmy count installs', 'llemmy' ); ?></th>
+						<td>
+							<label for="llemmy-install-ping">
+								<input
+									type="checkbox"
+									id="llemmy-install-ping"
+									value="1"
+									<?php checked( $ping_on ); ?>
+								/>
+								<?php echo esc_html__( 'Share an anonymous install count', 'llemmy' ); ?>
+							</label>
+							<p class="description">
+								<?php echo esc_html__( 'Optional, and off unless you tick it. When enabled, the plugin sends llemmy.com four values, once now and then once a week: a random id generated on this site for this purpose, the plugin version, your WordPress version and your PHP version. It does not send your domain, site name, account, content or anything about your visitors. Untick to stop and delete the id.', 'llemmy' ); ?>
+							</p>
+						</td>
+					</tr>
 					<tr>
 						<th scope="row"><?php echo esc_html__( 'AI crawler visits', 'llemmy' ); ?></th>
 						<td>

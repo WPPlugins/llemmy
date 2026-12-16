@@ -3,7 +3,7 @@
  * Plugin Name:       llemmy - AI Visibility, GEO & AI Traffic Analytics
  * Plugin URI:        https://llemmy.com/features/wordpress
  * Description:       See how ChatGPT, Claude, Perplexity and Google AI talk about your brand, measure your AI traffic, and turn visibility gaps into WordPress content.
- * Version:           0.17.0
+ * Version:           0.18.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            llemmy
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin constants.
  */
-define( 'LLEMMY_VERSION', '0.17.0' );
+define( 'LLEMMY_VERSION', '0.18.0' );
 define( 'LLEMMY_PLUGIN_FILE', __FILE__ );
 define( 'LLEMMY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LLEMMY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -45,6 +45,7 @@ require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-ajax.php';
 require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-network.php';
 require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-crawlers.php';
 require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-indexnow.php';
+require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-ping.php';
 require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-readiness.php';
 require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-abilities.php';
 require_once LLEMMY_PLUGIN_DIR . 'includes/class-llemmy-plugin.php';
@@ -180,11 +181,13 @@ function llemmy_deactivate( $network_wide = false ) {
 		foreach ( (array) $site_ids as $blog_id ) {
 			switch_to_blog( (int) $blog_id );
 			Llemmy_Crawlers::clear_cron();
+			Llemmy_Ping::clear_cron();
 			restore_current_blog();
 		}
 		return;
 	}
 	Llemmy_Crawlers::clear_cron();
+	Llemmy_Ping::clear_cron();
 }
 register_deactivation_hook( __FILE__, 'llemmy_deactivate' );
 
